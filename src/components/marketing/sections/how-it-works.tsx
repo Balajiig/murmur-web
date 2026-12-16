@@ -37,14 +37,14 @@ const steps = [
     text: "Write the idea, add your media, and pick where it should go.",
     panel: (
       <div className="space-y-2.5">
-        <p className="rounded-lg bg-muted p-2.5">
+        <p className="rounded-lg border p-2.5">
           Five things we learned shipping every week
           <span className="ml-0.5 inline-block h-4 w-px translate-y-0.5 bg-primary" />
         </p>
         <div className="flex gap-2">
           <span className="h-9 flex-1 rounded-lg bg-accent" />
-          <span className="h-9 flex-1 rounded-lg bg-muted" />
-          <span className="h-9 flex-1 rounded-lg bg-muted" />
+          <span className="h-9 flex-1 rounded-lg border" />
+          <span className="h-9 flex-1 rounded-lg border" />
         </div>
       </div>
     ),
@@ -98,7 +98,7 @@ export function HowItWorks() {
         {steps.map((step, index) => (
           <li key={step.title} className="flex flex-col">
             <div aria-hidden className="flex items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-hover text-sm font-semibold text-white">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-strong text-sm font-semibold text-white">
                 {index + 1}
               </span>
               <span className="h-px flex-1 bg-border" />

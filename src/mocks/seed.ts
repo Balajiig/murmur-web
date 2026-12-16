@@ -57,7 +57,7 @@ const suffix: Record<Platform, string> = {
 
 const pendingPost = 8;
 
-const hues = ["#d9572b", "#f2b79f", "#a83d1a", "#5e5d59"];
+const hues = ["#d9461a", "#f0a58d", "#a8320f", "#525252"];
 
 /** A plain drawing, so that no photo of a real person or place is needed. */
 function seedMedia(platform: Platform, index: number): Variant["media"] {
@@ -74,7 +74,7 @@ function seedMedia(platform: Platform, index: number): Variant["media"] {
     ];
   }
   const color = hues[index % hues.length];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#f4f1ec"/><circle cx="${3 + (index % 4)}" cy="5" r="3.2" fill="${color}"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fdede6"/><circle cx="${3 + (index % 4)}" cy="5" r="3.2" fill="${color}"/></svg>`;
   return [
     {
       url: `data:image/svg+xml,${encodeURIComponent(svg)}`,
@@ -92,7 +92,7 @@ function seedPosts(now: Date): Post[] {
     const variants = platforms.map((platform, j): Variant => {
       const at = setMinutes(base, j * 30);
       const past = at < now;
-      const failed = i === 5 && platform === "youtube";
+      const failed = (i === 5 && platform === "youtube") || i === 4;
       const draft = i === 9 && platform === "linkedin";
       const pending = i === pendingPost;
       return {
@@ -113,7 +113,10 @@ function seedPosts(now: Date): Post[] {
                 ? "pending_approval"
                 : "scheduled",
         ...(failed && {
-          error: "YouTube refused the upload: the video file is missing.",
+          error:
+            platform === "youtube"
+              ? "Murmur has lost access to this account. Reconnect it, then retry."
+              : "Instagram did not answer in time. Retry in a few minutes.",
         }),
         ...(past &&
           !failed && { permalink: `https://example.com/${platform}/${id}` }),

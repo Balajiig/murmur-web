@@ -53,7 +53,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
             </Markdown>
           </article>
         ) : (
-          <p className="max-w-3xl rounded-xl border bg-muted p-6 text-muted-foreground">
+          <p className="max-w-3xl rounded-xl border p-6 text-muted-foreground">
             The text of this page has not been published yet.
           </p>
         )}

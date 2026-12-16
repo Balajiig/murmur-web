@@ -50,7 +50,6 @@ export function MonthGrid({ compact = false }: { compact?: boolean }) {
               "min-w-0 space-y-1 border-border p-1 not-nth-[7n]:border-r",
               compact ? "h-14 sm:h-16" : "h-16 sm:h-24 sm:p-2",
               index < 28 && "border-b",
-              day === null && "bg-muted/60",
             )}
           >
             <span className="block text-xs text-muted-foreground">{day}</span>

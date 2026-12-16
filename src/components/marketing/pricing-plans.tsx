@@ -28,7 +28,7 @@ export function PricingPlans({
         <div
           role="group"
           aria-label="Billing cycle"
-          className="flex rounded-full bg-muted p-1"
+          className="flex rounded-full border p-1"
         >
           {cycles.map(({ value, label }) => (
             <button

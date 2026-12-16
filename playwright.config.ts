@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 // Dev mode by default. `npm run test:e2e:prod` checks the production build.
 const production = process.env.E2E_MODE === "production";
-const port = production ? 3100 : 3000;
+const port = production ? 3100 : Number(process.env.E2E_PORT ?? 3000);
 
 export default defineConfig({
   testDir: "e2e",

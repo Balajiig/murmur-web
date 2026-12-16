@@ -10,7 +10,7 @@ export function FinalCta() {
     >
       <div
         aria-hidden
-        className="absolute top-full left-1/2 size-[44rem] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,var(--glow)_0%,transparent_65%)] opacity-60 blur-3xl"
+        className="absolute top-full left-1/2 size-[44rem] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,var(--primary)_0%,transparent_65%)] opacity-60 blur-3xl"
       />
       <Container className="relative">
         <Logo tone="white" className="mx-auto ml-auto sm:ml-auto" />

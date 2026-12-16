@@ -22,7 +22,7 @@ export default function LoginPage() {
       </AuthHeading>
       <LoginForm />
       {mockingEnabled && (
-        <p className="mt-6 rounded-lg bg-muted p-3 text-sm">
+        <p className="mt-6 rounded-lg border p-3 text-sm">
           Mock mode. Use <code className="whitespace-nowrap">{demoUser.email}</code> and{" "}
           <code className="whitespace-nowrap">{demoPassword}</code>. To see an
           editor who needs approval, use{" "}

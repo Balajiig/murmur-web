@@ -21,7 +21,7 @@ export function BrandMark({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "inline-block size-7 shrink-0 rounded-full bg-[radial-gradient(circle_at_32%_28%,#ffc9a8_0%,var(--glow)_42%,var(--primary-strong)_100%)]",
+        "inline-block size-7 shrink-0 rounded-full bg-[radial-gradient(circle_at_32%_28%,var(--accent)_0%,var(--primary)_42%,var(--primary-hover)_100%)]",
         className,
       )}
     />
@@ -47,6 +47,7 @@ export function Logo({ tone = "default", className }: LogoProps) {
             : "/brand/murmur-logo.png"
         }
         alt=""
+        loading="eager"
         width={1600}
         height={480}
         sizes="214px"

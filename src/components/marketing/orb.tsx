@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export function Orb({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn("relative aspect-square", className)}>
-      <div className="absolute inset-[16%] rounded-full bg-[radial-gradient(circle,var(--glow)_0%,transparent_68%)] opacity-45 blur-3xl" />
+      <div className="absolute inset-[16%] rounded-full bg-[radial-gradient(circle,var(--primary)_0%,transparent_68%)] opacity-45 blur-3xl" />
       <Image
         src="/brand/murmur-mark.svg"
         alt=""

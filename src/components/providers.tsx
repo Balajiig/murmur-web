@@ -38,8 +38,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       {children}
-      <Toaster />
-      <ReactQueryDevtools buttonPosition="bottom-right" />
+      {/* Below the top bar, so a toast never covers Schedule at the bottom. */}
+      <Toaster
+        position="top-right"
+        offset={{ top: 76, right: 24 }}
+        mobileOffset={{ top: 72 }}
+      />
+      <ReactQueryDevtools buttonPosition="bottom-left" />
     </QueryClientProvider>
   );
 }

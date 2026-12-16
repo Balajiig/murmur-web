@@ -1,17 +1,14 @@
-import { PenLineIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PlannedPage } from "@/components/app/planned-page";
+import { ComposerScreen } from "@/components/composer/composer-screen";
 
 export const metadata: Metadata = { title: "Compose" };
 
-export default function Page() {
+export default function ComposePage() {
   return (
-    <PlannedPage
-      title="Compose"
-      icon={PenLineIcon}
-      text="Write a post once and adapt it for each platform."
-      phase={5}
-    />
+    <Suspense>
+      <ComposerScreen />
+    </Suspense>
   );
 }
