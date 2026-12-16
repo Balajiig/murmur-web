@@ -78,7 +78,7 @@ The browser tests use your installed Google Chrome. In dev mode they use the ser
 
 The site runs on Azure Static Web Apps: `murmur-web-prod`, in the resource group `murmur-rg`. Deploys are by hand, from your own machine. Nothing deploys on its own.
 
-You need Docker running, about 1.5 GB of free disk space, and the Azure CLI signed in (`az login`). Commit your work on `feat/murmur-frontend`, then:
+You need Docker running, about 1.5 GB of free disk space, 4 GB of free memory, and the Azure CLI signed in (`az login`). Commit your work on `feat/murmur-frontend`, then:
 
 ```bash
 npm run deploy:azure

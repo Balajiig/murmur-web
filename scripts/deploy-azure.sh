@@ -12,6 +12,7 @@ GROUP=murmur-rg
 BRANCH=feat/murmur-frontend
 IMAGE=mcr.microsoft.com/appsvc/staticappsclient:stable
 MIN_FREE_MB=1500
+MIN_MEMORY_MB=4000
 
 fail() { echo "Not deployed: $*" >&2; exit 1; }
 
@@ -27,6 +28,10 @@ free=$(df --output=avail -BM "$(docker info --format '{{.DockerRootDir}}')" | ta
 [ "$free" -ge "$MIN_FREE_MB" ] ||
   fail "the build needs $MIN_FREE_MB MB of free disk space and there are $free MB."
 
+memory=$(free -m | awk '/^Mem:/ { print $7 }')
+[ "$memory" -ge "$MIN_MEMORY_MB" ] ||
+  fail "the build needs $MIN_MEMORY_MB MB of free memory and there are $memory MB."
+
 host=$(az staticwebapp show --name "$APP" --resource-group "$GROUP" \
   --query defaultHostname -o tsv) || fail "run 'az login' first."
 
@@ -39,9 +44,12 @@ export DEPLOYMENT_TOKEN
 echo "Deploying $(git log -1 --format='%h %s') to $APP"
 
 # Only committed files go in, so .env files and local builds stay here. The
-# container, and everything it built, is deleted afterwards.
+# container, and everything it built, is deleted afterwards. The working copy is
+# kept in memory, because Azure's client makes a second copy of it on disk.
 git archive HEAD | docker run --rm --interactive \
+  --tmpfs /murmur:exec,size=3g \
   --tmpfs /root/.npm:size=1g \
+  --tmpfs /tmp:exec,size=2g \
   --env DEPLOYMENT_TOKEN \
   --env NEXT_PUBLIC_API_MOCKING=enabled \
   --env NEXT_PUBLIC_SITE_URL=https://www.get-murmur.com \
@@ -50,7 +58,7 @@ git archive HEAD | docker run --rm --interactive \
   --env NEXT_TELEMETRY_DISABLED=1 \
   --entrypoint bash "$IMAGE" -c '
     set -e
-    mkdir /murmur && tar -x -C /murmur
+    tar -x -C /murmur
     cd /bin/staticsites
     ./StaticSitesClient upload --workdir /murmur --app / --api "" --outputLocation ""
   '
