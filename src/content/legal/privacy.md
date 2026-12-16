@@ -61,7 +61,7 @@ When you connect an account, we receive data through the platform's official API
 - Murmur's use of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 - We follow the Meta Platform Terms and the LinkedIn API Terms of Use when handling data from those platforms.
 
-You can revoke Murmur's access at any time from **Settings → Connections** in Murmur, or from the platform's own settings (Instagram/Meta Business Integrations, LinkedIn Permitted Services, Google Account Third-party access).
+You can revoke Murmur's access at any time from **Connections** in Murmur, or from the platform's own settings (Instagram/Meta Business Integrations, LinkedIn Permitted Services, Google Account Third-party access).
 
 ## 5. How we share information
 
