@@ -73,7 +73,25 @@ npm run test:e2e:prod   # the same tests on a production build
 
 The browser tests use your installed Google Chrome. In dev mode they use the server on port 3000 if one is running, and it must have been started with `npm run dev:mock`. If yours runs on another port, set it: `E2E_PORT=3001 npm run test:e2e`.
 
+## Deploying
+
+The site runs on Azure Static Web Apps: `murmur-web-prod`, in the resource group `murmur-rg`. Pushing to `main` builds and deploys it, through `.github/workflows/azure-static-web-apps.yml`.
+
+To deploy by hand, open the repository on GitHub, choose Actions, then "Deploy to Azure Static Web Apps", then "Run workflow". Or run `gh workflow run azure-static-web-apps.yml`.
+
+Azure has to build the app itself. Uploading a local `.next` folder with the SWA CLI does not work for a Next.js app that has a server.
+
+**Deployment token.** It is the GitHub Actions secret `AZURE_STATIC_WEB_APPS_API_TOKEN`. If it is reset in Azure, set the secret again.
+
+**Environment variables.** Set each one in both places, then deploy again:
+
+- in the workflow file, where the build reads it. `NEXT_PUBLIC_*` values are fixed at build time
+- in Azure, under the Static Web App's "Environment variables", where the running server reads it
+
+The site currently runs on mock data. To connect FastAPI, set `NEXT_PUBLIC_API_MOCKING` to `disabled` and add `NEXT_PUBLIC_API_URL` and `API_URL`.
+
+**Domain.** DNS is at GoDaddy. `www.get-murmur.com` is a CNAME to `red-meadow-0e5331400.5.azurestaticapps.net` and is the default domain. `get-murmur.com` forwards to it.
+
 ## Known issues
 
 - **Prefetch 404 in Next 16.5.2.** The browser console sometimes shows a 404 for an address such as `/app/flows?_rsc=...`. Next loads pages in the background before they are clicked, and `next start` sometimes answers that request with a 404 although the page exists. The page still opens normally when clicked. It happens with mocks on and off, and the files it needs are present, so the cause appears to be Next's server cache. Nothing to fix here. Check again after upgrading Next.
-# murmur-web

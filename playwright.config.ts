@@ -23,9 +23,9 @@ export default defineConfig({
   ],
   webServer: {
     command: production
-      ? `npm run build && npx next start -p ${port}`
+      ? "npm run build && npm start"
       : `npm run dev:mock -- -p ${port}`,
-    env: { NEXT_PUBLIC_API_MOCKING: "enabled" },
+    env: { NEXT_PUBLIC_API_MOCKING: "enabled", PORT: String(port) },
     port,
     // Uses a `npm run dev:mock` that is already open.
     reuseExistingServer: !production,

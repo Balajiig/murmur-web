@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/",
+    "start": "node .next/standalone/server.js",
     "lint": "eslint",
     "api:types": "openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts",
     "api:types:proposed": "openapi-typescript contract/openapi.yaml -o src/lib/api/schema.d.ts",
