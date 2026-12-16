@@ -1,20 +1,39 @@
-import { ButtonLink } from "@/components/button-link";
-import { Container } from "@/components/marketing/container";
-import { site } from "@/lib/site";
+import { Suspense } from "react";
 
-// Opening section only. The full landing page is built in Phase 3.
+import { Faq } from "@/components/marketing/sections/faq";
+import { Features } from "@/components/marketing/sections/features";
+import { FinalCta } from "@/components/marketing/sections/final-cta";
+import { Founders } from "@/components/marketing/sections/founders";
+import { Hero } from "@/components/marketing/sections/hero";
+import { HowItWorks } from "@/components/marketing/sections/how-it-works";
+import { PlatformsStrip } from "@/components/marketing/sections/platforms-strip";
+import { Pricing } from "@/components/marketing/sections/pricing";
+import { Story } from "@/components/marketing/sections/story";
+import { Testimonials } from "@/components/marketing/sections/testimonials";
+
+// Suspense lets React hydrate each section in its own task, so one long task
+// never blocks input. Nothing here suspends, so no fallback is ever shown.
+const belowTheFold = [
+  PlatformsStrip,
+  HowItWorks,
+  Features,
+  Story,
+  Testimonials,
+  Pricing,
+  Founders,
+  Faq,
+  FinalCta,
+];
+
 export default function HomePage() {
   return (
-    <Container className="py-24 text-center sm:py-32">
-      <h1 className="font-display text-5xl leading-[1.02] tracking-display text-balance sm:text-7xl">
-        Move your market <span className="text-primary">as one.</span>
-      </h1>
-      <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">
-        {site.description}
-      </p>
-      <ButtonLink href="/signup" size="lg" className="mt-8">
-        Start free
-      </ButtonLink>
-    </Container>
+    <>
+      <Hero />
+      {belowTheFold.map((SectionComponent, index) => (
+        <Suspense key={index}>
+          <SectionComponent />
+        </Suspense>
+      ))}
+    </>
   );
 }

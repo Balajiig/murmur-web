@@ -1,71 +1,49 @@
 "use client";
 
 import { MenuIcon } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
 
-import { ButtonLink } from "@/components/button-link";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { navLinks } from "@/lib/site";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
+const loadSheet = () => import("@/components/marketing/mobile-menu-sheet");
+const MobileMenuSheet = dynamic(loadSheet, { ssr: false });
+
+/** The menu's dialog code loads on first touch or focus, not with the page. */
 export function MobileMenu() {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [requested, setRequested] = useState(false);
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Open menu"
-            className="md:hidden"
-          />
-        }
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onPointerDown={loadSheet}
+        onFocus={loadSheet}
+        onClick={() => {
+          setRequested(true);
+          setOpen(true);
+        }}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon" }),
+          "md:hidden",
+        )}
       >
         <MenuIcon className="size-5" />
-      </SheetTrigger>
-      <SheetContent side="right">
-        <SheetHeader>
-          <SheetTitle>Menu</SheetTitle>
-          <SheetDescription className="sr-only">
-            Site navigation
-          </SheetDescription>
-        </SheetHeader>
-        <nav aria-label="Mobile" className="px-4">
-          <ul>
-            {navLinks.map((link) => (
-              <li key={link.href} className="border-b">
-                <Link
-                  href={link.href}
-                  onClick={close}
-                  className="block py-4 text-lg font-medium"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ButtonLink
-            href="/login"
-            onClick={close}
-            variant="outline"
-            size="lg"
-            className="mt-6 w-full"
-          >
-            Log in
-          </ButtonLink>
-        </nav>
-      </SheetContent>
-    </Sheet>
+      </button>
+      {requested && (
+        <MobileMenuSheet
+          open={open}
+          onOpenChange={setOpen}
+          triggerRef={triggerRef}
+        />
+      )}
+    </>
   );
 }

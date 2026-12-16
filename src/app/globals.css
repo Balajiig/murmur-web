@@ -114,14 +114,17 @@
   :where(a, summary, [tabindex]):focus-visible {
     @apply rounded-sm outline-2 outline-offset-2;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
 }
 
 @layer components {
+  /*
+   * Skips layout and paint until the block is near the screen. Do not combine
+   * with smooth scrolling: targets move as blocks render, so it overshoots.
+   */
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 48rem;
+  }
   .legal-prose {
     @apply leading-7 text-foreground;
   }
