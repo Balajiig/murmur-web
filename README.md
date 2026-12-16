@@ -57,18 +57,23 @@ npm run api:types:proposed   # from contract/openapi.yaml
 | `Post.base_caption` | Keeps the shared caption when a draft is reopened |
 | `PATCH /posts/{id}` with `variants` | Saves a post and all its variants in one request |
 | `POST /variants/{id}/ai-adapt` body | Sends the base caption to rewrite |
+| Publish now | Saves the variant as `scheduled` with `scheduled_at` set to the current time. There is no separate endpoint |
+| Approving a post | `PATCH /variants/{id}` from `pending_approval` to `scheduled`. The backend must refuse this for editors |
+| Media limits | The defaults in `src/lib/platforms.ts` apply until the backend sends its own. Check Instagram's aspect ratio and video length and LinkedIn's image count before launch |
 
 ## Checks
 
 ```bash
 npm run lint
 npm run build
+npm test                # unit tests: time zones and composer rules
 npm run test:e2e        # browser tests in dev mode, with mocks
 npm run test:e2e:prod   # the same tests on a production build
 ```
 
-The browser tests use your installed Google Chrome. In dev mode they use the server on port 3000 if one is running, and it must have been started with `npm run dev:mock`.
+The browser tests use your installed Google Chrome. In dev mode they use the server on port 3000 if one is running, and it must have been started with `npm run dev:mock`. If yours runs on another port, set it: `E2E_PORT=3001 npm run test:e2e`.
 
 ## Known issues
 
 - **Prefetch 404 in Next 16.5.2.** The browser console sometimes shows a 404 for an address such as `/app/flows?_rsc=...`. Next loads pages in the background before they are clicked, and `next start` sometimes answers that request with a 404 although the page exists. The page still opens normally when clicked. It happens with mocks on and off, and the files it needs are present, so the cause appears to be Next's server cache. Nothing to fix here. Check again after upgrading Next.
+# murmur-web
