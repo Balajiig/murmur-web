@@ -5,7 +5,7 @@ import { getLegalDocument } from "@/lib/legal";
 
 export function generateMetadata(): Metadata {
   const { title, body } = getLegalDocument("terms");
-  return { title, robots: body ? undefined : { index: false } };
+  return { title, ...(!body && { robots: { index: false } }) };
 }
 
 export default function TermsPage() {

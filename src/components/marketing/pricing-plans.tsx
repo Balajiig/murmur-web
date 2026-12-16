@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ButtonLink } from "@/components/button-link";
 import { Badge } from "@/components/ui/badge";
 import { plans } from "@/lib/plans";
+import { siteLive, startHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Cycle = "monthly" | "yearly";
@@ -86,7 +87,11 @@ export function PricingPlans({
               ))}
             </ul>
             <ButtonLink
-              href={`/signup?plan=${plan.id}&cycle=${cycle}`}
+              href={
+                siteLive
+                  ? `/signup?plan=${plan.id}&cycle=${cycle}`
+                  : startHref
+              }
               variant={plan.popular ? "default" : "outline"}
               size="lg"
               aria-label={`Start free trial of ${plan.name}`}

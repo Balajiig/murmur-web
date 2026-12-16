@@ -9,10 +9,12 @@
     "lint": "eslint",
     "api:types": "openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts",
     "api:types:proposed": "openapi-typescript contract/openapi.yaml -o src/lib/api/schema.d.ts",
-    "dev:mock": "NEXT_PUBLIC_API_MOCKING=enabled next dev",
+    "dev:mock": "NEXT_PUBLIC_API_MOCKING=enabled NEXT_PUBLIC_SITE_LIVE=true next dev",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:prod": "E2E_MODE=production playwright test"
+    "test:e2e:prod": "E2E_MODE=production playwright test",
+    "test:e2e:preview": "E2E_MODE=preview playwright test",
+    "deploy:azure": "bash scripts/deploy-azure.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

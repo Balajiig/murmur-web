@@ -1,6 +1,7 @@
 import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/button-link";
 import { Container } from "@/components/marketing/container";
+import { startHref } from "@/lib/site";
 
 export function FinalCta() {
   return (
@@ -20,7 +21,7 @@ export function FinalCta() {
         >
           Your content, moving as one. Starting today.
         </h2>
-        <ButtonLink href="/signup" size="lg" className="mt-10">
+        <ButtonLink href={startHref} size="lg" className="mt-10">
           Start free
         </ButtonLink>
       </Container>

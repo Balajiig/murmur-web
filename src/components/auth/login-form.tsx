@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { TextField } from "@/components/auth/text-field";
@@ -11,18 +12,29 @@ import { FieldError } from "@/components/ui/field";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { loginSchema, type LoginValues } from "@/lib/auth/schemas";
 import { logIn } from "@/lib/auth/session";
+import { mockingEnabled } from "@/lib/env";
+import { demoPassword, demoUser } from "@/mocks/token";
 
 export function LoginForm() {
   const router = useRouter();
   const {
     register,
     handleSubmit,
+    reset,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+
+  // "Start free" links here with ?demo=1 until launch.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (mockingEnabled && params.get("demo") === "1") {
+      reset({ email: demoUser.email, password: demoPassword });
+    }
+  }, [reset]);
 
   const submit = handleSubmit(async (values) => {
     try {

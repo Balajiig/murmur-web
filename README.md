@@ -69,28 +69,30 @@ npm run build
 npm test                # unit tests: time zones and composer rules
 npm run test:e2e        # browser tests in dev mode, with mocks
 npm run test:e2e:prod   # the same tests on a production build
+npm run test:e2e:preview # the site as it is before launch
 ```
 
 The browser tests use your installed Google Chrome. In dev mode they use the server on port 3000 if one is running, and it must have been started with `npm run dev:mock`. If yours runs on another port, set it: `E2E_PORT=3001 npm run test:e2e`.
 
 ## Deploying
 
-The site runs on Azure Static Web Apps: `murmur-web-prod`, in the resource group `murmur-rg`. Pushing to `main` builds and deploys it, through `.github/workflows/azure-static-web-apps.yml`.
+The site runs on Azure Static Web Apps: `murmur-web-prod`, in the resource group `murmur-rg`. Deploys are by hand, from your own machine. Nothing deploys on its own.
 
-To deploy by hand, open the repository on GitHub, choose Actions, then "Deploy to Azure Static Web Apps", then "Run workflow". Or run `gh workflow run azure-static-web-apps.yml`.
+You need Docker running, about 1.5 GB of free disk space, and the Azure CLI signed in (`az login`). Commit your work on `feat/murmur-frontend`, then:
 
-Azure has to build the app itself. Uploading a local `.next` folder with the SWA CLI does not work for a Next.js app that has a server.
+```bash
+npm run deploy:azure
+```
 
-**Deployment token.** It is the GitHub Actions secret `AZURE_STATIC_WEB_APPS_API_TOKEN`. If it is reset in Azure, set the secret again.
+The script takes the last commit, builds it in Azure's own build container, uploads it and prints the address. It reads the deployment token from Azure each time and does not save it.
 
-**Environment variables.** Set each one in both places, then deploy again:
+`swa deploy` does not work here. It skips Azure's build, which a Next.js app with a server needs.
 
-- in the workflow file, where the build reads it. `NEXT_PUBLIC_*` values are fixed at build time
-- in Azure, under the Static Web App's "Environment variables", where the running server reads it
+**Environment variables.** `NEXT_PUBLIC_*` values are fixed when the site is built, so they live in `scripts/deploy-azure.sh`. Change them there and deploy again. Values that only the server reads, such as `API_URL`, go in Azure under the Static Web App's "Environment variables".
 
-The site currently runs on mock data. To connect FastAPI, set `NEXT_PUBLIC_API_MOCKING` to `disabled` and add `NEXT_PUBLIC_API_URL` and `API_URL`.
+**Preview and launch.** Until launch, search engines are kept out, every page carries a preview banner, signup is closed and "Start free" opens the demo login. To launch, set `NEXT_PUBLIC_SITE_LIVE` to `true` in the script and deploy. Before that, connect FastAPI: set `NEXT_PUBLIC_API_MOCKING` to `disabled` and add `NEXT_PUBLIC_API_URL` and `API_URL`.
 
-**Domain.** DNS is at GoDaddy. `www.get-murmur.com` is a CNAME to `red-meadow-0e5331400.5.azurestaticapps.net` and is the default domain. `get-murmur.com` forwards to it.
+**Domain.** DNS is at GoDaddy. `www.get-murmur.com` is a CNAME to `red-meadow-0e5331400.5.azurestaticapps.net`, and `get-murmur.com` forwards to it.
 
 ## Known issues
 

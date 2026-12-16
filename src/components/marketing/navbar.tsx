@@ -7,7 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/button-link";
 import { Container } from "@/components/marketing/container";
 import { MobileMenu } from "@/components/marketing/mobile-menu";
-import { navLinks } from "@/lib/site";
+import { navLinks, startHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -55,7 +55,7 @@ export function Navbar() {
           >
             Log in
           </ButtonLink>
-          <ButtonLink href="/signup">Start free</ButtonLink>
+          <ButtonLink href={startHref}>Start free</ButtonLink>
           <MobileMenu />
         </div>
       </Container>
