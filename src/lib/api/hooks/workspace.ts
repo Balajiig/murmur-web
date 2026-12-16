@@ -24,7 +24,7 @@ export function useDeleteWorkspace() {
 export function useMembers() {
   return useQuery({
     queryKey: membersKey,
-    queryFn: () => unwrap(api.GET("/workspace/members")),
+    queryFn: () => unwrap(api.GET("/members")),
   });
 }
 
@@ -32,7 +32,7 @@ export function useInviteMember() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: Schema<"MemberInvite">) =>
-      unwrap(api.POST("/workspace/members", { body })),
+      unwrap(api.POST("/members", { body })),
     onSuccess: () => client.invalidateQueries({ queryKey: membersKey }),
   });
 }
@@ -42,7 +42,7 @@ export function useUpdateMember() {
   return useMutation({
     mutationFn: ({ id, ...body }: Schema<"MemberUpdate"> & { id: string }) =>
       unwrap(
-        api.PATCH("/workspace/members/{id}", {
+        api.PATCH("/members/{id}", {
           params: { path: { id } },
           body,
         }),
@@ -56,7 +56,7 @@ export function useRemoveMember() {
   return useMutation({
     mutationFn: (id: string) =>
       unwrap(
-        api.DELETE("/workspace/members/{id}", { params: { path: { id } } }),
+        api.DELETE("/members/{id}", { params: { path: { id } } }),
       ),
     onSettled: () => client.invalidateQueries({ queryKey: membersKey }),
   });

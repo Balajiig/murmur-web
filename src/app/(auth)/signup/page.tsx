@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AuthHeading } from "@/components/auth/auth-heading";
 import { SignupForm } from "@/components/auth/signup-form";
 
 export const metadata: Metadata = {
@@ -12,15 +13,12 @@ export const metadata: Metadata = {
 export default function SignupPage() {
   return (
     <>
-      <h1 className="font-display text-3xl tracking-display">
-        Start your free trial
-      </h1>
-      <p className="mt-2 mb-8 text-muted-foreground">
+      <AuthHeading title="Start your free trial">
         Already have an account?{" "}
         <Link href="/login" className="text-foreground underline underline-offset-4">
           Log in
         </Link>
-      </p>
+      </AuthHeading>
       <SignupForm />
     </>
   );

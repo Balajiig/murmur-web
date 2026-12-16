@@ -32,9 +32,12 @@ export function useRetryVariant() {
   });
 }
 
-export function useGenerateVariation() {
+/** Suggests a rewrite for the variant's platform. Nothing is saved. */
+export function useAdaptVariant() {
   return useMutation({
-    mutationFn: (body: Schema<"VariationRequest">) =>
-      unwrap(api.POST("/ai/variations", { body })),
+    mutationFn: ({ id, ...body }: Schema<"AdaptRequest"> & { id: string }) =>
+      unwrap(
+        api.POST("/variants/{id}/ai-adapt", { params: { path: { id } }, body }),
+      ),
   });
 }

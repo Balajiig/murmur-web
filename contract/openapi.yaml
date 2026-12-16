@@ -86,7 +86,6 @@ paths:
       tags:
       - auth
       summary: Revoke a refresh token
-      description: Not in the original brief. To confirm with backend.
       security: []
       requestBody:
         required: true
@@ -103,12 +102,80 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
+  /auth/forgot-password:
+    post:
+      tags:
+      - auth
+      summary: Email a password reset link
+      description: Not in the product brief. To confirm with backend. Always answer 204, so nobody can
+        find out who has an account. The email links to /reset-password?token=...
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '204':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+  /auth/reset-password:
+    post:
+      tags:
+      - auth
+      summary: Set a new password
+      description: Not in the product brief. To confirm with backend. The token works once and expires.
+        Success ends every session of that user. 400 for a bad, used or expired token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+  /auth/verify-email:
+    post:
+      tags:
+      - auth
+      summary: Confirm an email address
+      description: Not in the product brief. To confirm with backend. Sign-up emails a link to /verify-email?token=...
+        The token works once. 400 for a bad, used or expired token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+      responses:
+        '204':
+          description: OK
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
   /me:
     get:
       tags:
       - account
       summary: Signed-in user and workspace
-      description: Not in the original brief. To confirm with backend.
       responses:
         '200':
           description: OK
@@ -127,7 +194,7 @@ paths:
       tags:
       - account
       summary: Recent notifications
-      description: Not in the original brief. To confirm with backend.
+      description: Not in the product brief. To confirm with backend.
       responses:
         '200':
           description: OK
@@ -186,6 +253,16 @@ paths:
           type: array
           items:
             $ref: '#/components/schemas/Platform'
+      - name: campaign
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/PostStatus'
       responses:
         '200':
           description: OK
@@ -224,12 +301,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
+      description: To publish now, send status scheduled with scheduled_at set to the current time.
   /posts/{id}:
     get:
       tags:
       - posts
       summary: One post with every variant
-      description: Not in the original brief. To confirm with backend.
       parameters:
       - name: id
         in: path
@@ -243,6 +320,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Post'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+    patch:
+      tags:
+      - posts
+      summary: Edit a post and its variants
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+    delete:
+      tags:
+      - posts
+      summary: Delete a post
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: OK
         default:
           description: Error
           content:
@@ -284,7 +409,6 @@ paths:
       tags:
       - posts
       summary: Publish a failed variant again
-      description: Not in the original brief. To confirm with backend.
       parameters:
       - name: id
         in: path
@@ -304,25 +428,126 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
-  /ai/variations:
+  /variants/{id}/ai-adapt:
     post:
       tags:
       - posts
-      summary: Rewrite a caption for a platform
-      description: Not in the original brief. To confirm with backend.
+      summary: Rewrite the base caption for this variant's platform
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/VariationRequest'
+              $ref: '#/components/schemas/AdaptRequest'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Variation'
+                $ref: '#/components/schemas/Adaptation'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+      description: Returns a suggestion and saves nothing. The user reviews it first. The request body
+        is to be confirmed with backend.
+  /platforms/limits:
+    get:
+      tags:
+      - posts
+      summary: Caption and media limits per platform
+      description: Not in the product brief. To confirm with backend.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlatformLimits'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+  /campaigns:
+    get:
+      tags:
+      - campaigns
+      summary: Campaigns in the workspace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+    post:
+      tags:
+      - campaigns
+      summary: Create a campaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignInput'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+  /campaigns/{id}:
+    patch:
+      tags:
+      - campaigns
+      summary: Edit a campaign
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
         default:
           description: Error
           content:
@@ -347,27 +572,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UploadUrl'
-        default:
-          description: Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HTTPError'
-  /campaigns:
-    get:
-      tags:
-      - posts
-      summary: Campaigns in the workspace
-      description: Not in the original brief. To confirm with backend.
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Campaign'
         default:
           description: Error
           content:
@@ -499,7 +703,6 @@ paths:
       tags:
       - flows
       summary: Turn a flow off
-      description: Not in the original brief. To confirm with backend.
       parameters:
       - name: id
         in: path
@@ -593,7 +796,6 @@ paths:
       tags:
       - comments
       summary: Edit a rule or switch it on or off
-      description: Not in the original brief. To confirm with backend.
       parameters:
       - name: id
         in: path
@@ -790,11 +992,27 @@ paths:
       description: The address carries a signed, short-lived state tied to the user. The callback checks
         it, then redirects to /app/connections?connected={platform} or ?error=...
   /workspace:
+    get:
+      tags:
+      - workspace
+      summary: The workspace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
     patch:
       tags:
       - workspace
       summary: Rename or change time zone
-      description: Not in the original brief. To confirm with backend.
       requestBody:
         required: true
         content:
@@ -818,7 +1036,6 @@ paths:
       tags:
       - workspace
       summary: Delete the workspace
-      description: Not in the original brief. To confirm with backend.
       responses:
         '204':
           description: OK
@@ -828,12 +1045,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
-  /workspace/members:
+  /members:
     get:
       tags:
       - workspace
       summary: Team members
-      description: Not in the original brief. To confirm with backend.
       responses:
         '200':
           description: OK
@@ -853,7 +1069,6 @@ paths:
       tags:
       - workspace
       summary: Invite a member
-      description: Not in the original brief. To confirm with backend.
       requestBody:
         required: true
         content:
@@ -873,12 +1088,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
-  /workspace/members/{id}:
+  /members/{id}:
     patch:
       tags:
       - workspace
       summary: Change a role
-      description: Not in the original brief. To confirm with backend.
       parameters:
       - name: id
         in: path
@@ -908,7 +1122,6 @@ paths:
       tags:
       - workspace
       summary: Remove a member
-      description: Not in the original brief. To confirm with backend.
       parameters:
       - name: id
         in: path
@@ -924,12 +1137,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
+  /billing/checkout:
+    post:
+      tags:
+      - workspace
+      summary: Start a payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Checkout'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+  /billing/cancel:
+    post:
+      tags:
+      - workspace
+      summary: Cancel at the end of the cycle
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Billing'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
   /billing:
     get:
       tags:
       - workspace
       summary: Plan and invoices
-      description: Not in the original brief. To confirm with backend.
       responses:
         '200':
           description: OK
@@ -959,6 +1213,7 @@ components:
       type: string
       enum:
       - draft
+      - pending_approval
       - scheduled
       - publishing
       - published
@@ -1010,6 +1265,30 @@ components:
           type: string
       required:
       - refresh_token
+    ForgotPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+      required:
+      - email
+    ResetPasswordRequest:
+      type: object
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+      required:
+      - token
+      - password
+    VerifyEmailRequest:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+      - token
     TokenPair:
       type: object
       properties:
@@ -1033,10 +1312,14 @@ components:
         timezone:
           type: string
           description: IANA name, such as Asia/Kolkata
+        approval_required:
+          type: boolean
+          description: Posts by editors need a reviewer before they are scheduled. To confirm with backend.
       required:
       - id
       - name
       - timezone
+      - approval_required
     WorkspaceUpdate:
       type: object
       properties:
@@ -1044,12 +1327,16 @@ components:
           type: string
         timezone:
           type: string
+        approval_required:
+          type: boolean
     Role:
       type: string
       enum:
       - owner
       - admin
-      - member
+      - editor
+      - reviewer
+      - viewer
     Me:
       type: object
       properties:
@@ -1059,6 +1346,9 @@ components:
           type: string
         email:
           type: string
+        email_verified:
+          type: boolean
+          description: To confirm with backend.
         role:
           $ref: '#/components/schemas/Role'
         workspace:
@@ -1067,6 +1357,7 @@ components:
       - id
       - name
       - email
+      - email_verified
       - role
       - workspace
     Notification:
@@ -1114,6 +1405,12 @@ components:
           enum:
           - image
           - video
+        width:
+          type: number
+        height:
+          type: number
+        duration_s:
+          type: number
       required:
       - url
       - type
@@ -1128,6 +1425,9 @@ components:
           type: string
         caption:
           type: string
+        title:
+          type: string
+          description: YouTube only
         media:
           type: array
           items:
@@ -1137,6 +1437,8 @@ components:
           format: date-time
         status:
           $ref: '#/components/schemas/PostStatus'
+        platform_post_id:
+          type: string
         permalink:
           type: string
         error:
@@ -1154,26 +1456,40 @@ components:
       properties:
         id:
           type: string
+        workspace_id:
+          type: string
         title:
           type: string
         campaign_id:
           type: string
+        base_caption:
+          type: string
+          description: The shared caption that each variant starts from. To confirm with backend.
         variants:
           type: array
           items:
             $ref: '#/components/schemas/PostVariant'
+        created_by:
+          type: string
       required:
       - id
+      - workspace_id
       - title
       - variants
-    VariantCreate:
+      - created_by
+    VariantInput:
       type: object
       properties:
+        id:
+          type: string
+          description: Set when the variant already exists
         platform:
           $ref: '#/components/schemas/Platform'
         account_id:
           type: string
         caption:
+          type: string
+        title:
           type: string
         media:
           type: array
@@ -1186,6 +1502,7 @@ components:
           type: string
           enum:
           - draft
+          - pending_approval
           - scheduled
       required:
       - platform
@@ -1201,17 +1518,39 @@ components:
           type: string
         campaign_id:
           type: string
+        base_caption:
+          type: string
         variants:
           type: array
           items:
-            $ref: '#/components/schemas/VariantCreate'
+            $ref: '#/components/schemas/VariantInput'
       required:
       - title
       - variants
+    PostUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        campaign_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+        base_caption:
+          type: string
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantInput'
+          description: The full list. Variants with an id are changed, those without one are added, and
+            any left out are removed. Variants that are publishing or published are never touched. To
+            confirm with backend.
     VariantUpdate:
       type: object
       properties:
         caption:
+          type: string
+        title:
           type: string
         media:
           type: array
@@ -1224,22 +1563,24 @@ components:
           type: string
           enum:
           - draft
+          - pending_approval
           - scheduled
-    VariationRequest:
+    AdaptRequest:
       type: object
       properties:
-        platform:
-          $ref: '#/components/schemas/Platform'
         caption:
           type: string
+          description: The base caption to rewrite
       required:
-      - platform
       - caption
-    Variation:
+    Adaptation:
       type: object
       properties:
         caption:
           type: string
+        title:
+          type: string
+          description: YouTube only
       required:
       - caption
     UploadUrlRequest:
@@ -1273,15 +1614,113 @@ components:
           type: string
         name:
           type: string
+        goal:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
       required:
       - id
       - name
-    FlowStatus:
-      type: string
-      enum:
-      - draft
-      - active
-      - paused
+      - goal
+      - starts_on
+      - ends_on
+    CampaignInput:
+      type: object
+      properties:
+        name:
+          type: string
+        goal:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+      required:
+      - name
+      - goal
+      - starts_on
+      - ends_on
+    CampaignUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        goal:
+          type: string
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+    PlatformLimits:
+      type: object
+      properties:
+        platform:
+          $ref: '#/components/schemas/Platform'
+        max_caption:
+          type: integer
+        max_title:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Null when the platform has no title
+        media:
+          type: object
+          properties:
+            types:
+              type: array
+              items:
+                type: string
+            min_count:
+              type: integer
+            max_count:
+              type: integer
+            image_max_mb:
+              anyOf:
+              - type: number
+              - type: 'null'
+            video_max_mb:
+              anyOf:
+              - type: number
+              - type: 'null'
+            video_min_s:
+              anyOf:
+              - type: number
+              - type: 'null'
+            video_max_s:
+              anyOf:
+              - type: number
+              - type: 'null'
+            min_ratio:
+              anyOf:
+              - type: number
+              - type: 'null'
+            max_ratio:
+              anyOf:
+              - type: number
+              - type: 'null'
+          required:
+          - types
+          - min_count
+          - max_count
+          - image_max_mb
+          - video_max_mb
+          - video_min_s
+          - video_max_s
+          - min_ratio
+          - max_ratio
+      required:
+      - platform
+      - max_caption
+      - max_title
+      - media
     FlowNodeType:
       type: string
       enum:
@@ -1345,9 +1784,15 @@ components:
       - id
       - source
       - target
-    FlowGraph:
+    Flow:
       type: object
       properties:
+        id:
+          type: string
+        name:
+          type: string
+        active:
+          type: boolean
         nodes:
           type: array
           items:
@@ -1356,20 +1801,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FlowEdge'
-      required:
-      - nodes
-      - edges
-    Flow:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        status:
-          $ref: '#/components/schemas/FlowStatus'
-        graph:
-          $ref: '#/components/schemas/FlowGraph'
         last_run_at:
           anyOf:
           - type: string
@@ -1381,8 +1812,9 @@ components:
       required:
       - id
       - name
-      - status
-      - graph
+      - active
+      - nodes
+      - edges
       - last_run_at
       - updated_at
     FlowInput:
@@ -1390,11 +1822,18 @@ components:
       properties:
         name:
           type: string
-        graph:
-          $ref: '#/components/schemas/FlowGraph'
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlowNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlowEdge'
       required:
       - name
-      - graph
+      - nodes
+      - edges
     FlowRun:
       type: object
       properties:
@@ -1448,101 +1887,149 @@ components:
       - instagram
       - linkedin
     RuleScope:
-      type: object
-      properties:
-        type:
-          type: string
-          enum:
-          - all
-          - selected
-          - campaign
-        post_ids:
-          type: array
-          items:
+      oneOf:
+      - type: object
+        properties:
+          type:
             type: string
-        campaign_id:
-          type: string
-      required:
-      - type
-    RuleTrigger:
-      type: object
-      properties:
-        type:
-          type: string
-          enum:
-          - keywords
-          - questions
-          - any
-        keywords:
-          type: array
-          items:
+            enum:
+            - all_posts
+        required:
+        - type
+      - type: object
+        properties:
+          type:
             type: string
-      required:
-      - type
+            enum:
+            - posts
+          post_ids:
+            type: array
+            items:
+              type: string
+        required:
+        - type
+        - post_ids
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - campaign
+          campaign_id:
+            type: string
+        required:
+        - type
+        - campaign_id
+    RuleMatch:
+      oneOf:
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - keyword
+          keywords:
+            type: array
+            items:
+              type: string
+        required:
+        - type
+        - keywords
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - question
+        required:
+        - type
+      - type: object
+        properties:
+          type:
+            type: string
+            enum:
+            - any
+        required:
+        - type
     RuleReply:
-      type: object
-      properties:
-        type:
-          type: string
-          enum:
-          - templates
-          - ai
-        templates:
-          type: array
-          items:
+      oneOf:
+      - type: object
+        properties:
+          mode:
             type: string
-        tone:
-          type: string
-        guidance:
-          type: string
-      required:
-      - type
-    RuleSafety:
+            enum:
+            - template
+          templates:
+            type: array
+            items:
+              type: string
+        required:
+        - mode
+        - templates
+      - type: object
+        properties:
+          mode:
+            type: string
+            enum:
+            - ai
+          tone:
+            type: string
+          guidance:
+            type: string
+        required:
+        - mode
+        - tone
+        - guidance
+    RuleLimits:
       type: object
       properties:
-        mode:
-          type: string
-          enum:
-          - review
-          - auto
         max_per_hour:
           type: integer
-        delay_min_seconds:
-          type: integer
-        delay_max_seconds:
-          type: integer
+        delay_seconds:
+          type: array
+          prefixItems:
+          - type: integer
+          - type: integer
+          items: false
+          minItems: 2
+          maxItems: 2
+          description: Shortest and longest random delay
       required:
-      - mode
       - max_per_hour
-      - delay_min_seconds
-      - delay_max_seconds
+      - delay_seconds
     CommentRuleInput:
       type: object
       properties:
         name:
           type: string
-        enabled:
-          type: boolean
         platforms:
           type: array
           items:
             $ref: '#/components/schemas/CommentPlatform'
         scope:
           $ref: '#/components/schemas/RuleScope'
-        trigger:
-          $ref: '#/components/schemas/RuleTrigger'
+        match:
+          $ref: '#/components/schemas/RuleMatch'
         reply:
           $ref: '#/components/schemas/RuleReply'
-        safety:
-          $ref: '#/components/schemas/RuleSafety'
+        approval:
+          type: string
+          enum:
+          - auto
+          - review
+        limits:
+          $ref: '#/components/schemas/RuleLimits'
+        active:
+          type: boolean
       required:
       - name
-      - enabled
       - platforms
       - scope
-      - trigger
+      - match
       - reply
-      - safety
+      - approval
+      - limits
+      - active
     CommentRule:
       allOf:
       - $ref: '#/components/schemas/CommentRuleInput'
@@ -1561,20 +2048,25 @@ components:
       properties:
         name:
           type: string
-        enabled:
-          type: boolean
         platforms:
           type: array
           items:
             $ref: '#/components/schemas/CommentPlatform'
         scope:
           $ref: '#/components/schemas/RuleScope'
-        trigger:
-          $ref: '#/components/schemas/RuleTrigger'
+        match:
+          $ref: '#/components/schemas/RuleMatch'
         reply:
           $ref: '#/components/schemas/RuleReply'
-        safety:
-          $ref: '#/components/schemas/RuleSafety'
+        approval:
+          type: string
+          enum:
+          - auto
+          - review
+        limits:
+          $ref: '#/components/schemas/RuleLimits'
+        active:
+          type: boolean
     CommentStatus:
       type: string
       enum:
@@ -1759,3 +2251,23 @@ components:
       - status
       - renews_at
       - invoices
+    CheckoutRequest:
+      type: object
+      properties:
+        plan:
+          type: string
+        cycle:
+          type: string
+          enum:
+          - monthly
+          - yearly
+      required:
+      - plan
+      - cycle
+    Checkout:
+      type: object
+      properties:
+        checkout_url:
+          type: string
+      required:
+      - checkout_url

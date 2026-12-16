@@ -35,7 +35,7 @@ export async function readTokens() {
   };
 }
 
-export async function saveTokens(tokens: Schema<"TokenPair">): Promise<void> {
+async function saveTokens(tokens: Schema<"TokenPair">): Promise<void> {
   const store = await cookies();
   const shared = {
     httpOnly: true,
@@ -78,25 +78,68 @@ export async function postToApi(
   }
 }
 
-export const unreachable = () =>
+const unreachable = () =>
   errorResponse(502, "We could not reach the server. Please try again.");
+
+/** Passes a form on to FastAPI. Gives back its answer, or the error to show. */
+async function forward(
+  path: string,
+  request: Request,
+): Promise<{ answer: unknown } | { failure: NextResponse }> {
+  if (isCrossSite(request)) {
+    return { failure: errorResponse(403, "Request not allowed.") };
+  }
+  const body: unknown = await request.json().catch(() => null);
+  if (!body) return { failure: errorResponse(400, "The request was not valid.") };
+
+  const response = await postToApi(path, body);
+  if (!response) return { failure: unreachable() };
+  const answer: unknown = await response.json().catch(() => null);
+  return response.ok
+    ? { answer }
+    : { failure: errorResponse(response.status, readErrorMessage(answer)) };
+}
 
 /** Logs in or signs up with FastAPI and stores the tokens it returns. */
 export async function startSession(
   path: "/auth/login" | "/auth/signup",
   request: Request,
 ): Promise<NextResponse> {
-  if (isCrossSite(request)) return errorResponse(403, "Request not allowed.");
-  const body: unknown = await request.json().catch(() => null);
-  if (!body) return errorResponse(400, "The request was not valid.");
+  const result = await forward(path, request);
+  if ("failure" in result) return result.failure;
+  const tokens = result.answer as Schema<"TokenPair">;
+  await saveTokens(tokens);
+  return tokenResponse(tokens.access_token);
+}
 
-  const response = await postToApi(path, body);
-  if (!response) return unreachable();
-  const answer: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    return errorResponse(response.status, readErrorMessage(answer));
+/** For the forms that only succeed or fail: password reset and email checks. */
+export async function submitToApi(
+  path: "/auth/forgot-password" | "/auth/reset-password" | "/auth/verify-email",
+  request: Request,
+): Promise<NextResponse> {
+  const result = await forward(path, request);
+  return "failure" in result
+    ? result.failure
+    : new NextResponse(null, { status: 204, headers: noStore });
+}
+
+/** Swaps the refresh token for a new pair. */
+export async function renewSession(): Promise<NextResponse> {
+  const { refreshToken } = await readTokens();
+  if (!refreshToken) return errorResponse(401, "Not logged in.");
+
+  const response = await postToApi("/auth/refresh", {
+    refresh_token: refreshToken,
+  });
+  // Only a clear refusal ends the session. An outage must not log people out.
+  if (response && response.status >= 400 && response.status < 500) {
+    if (response.status === 429) return unreachable();
+    await clearTokens();
+    return errorResponse(401, "Your session has ended.");
   }
-  const tokens = answer as Schema<"TokenPair">;
+  if (!response?.ok) return unreachable();
+
+  const tokens = (await response.json()) as Schema<"TokenPair">;
   await saveTokens(tokens);
   return tokenResponse(tokens.access_token);
 }

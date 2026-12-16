@@ -1,79 +1,17 @@
 import { endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
-import { http, HttpResponse } from "msw/http";
-import { delay } from "msw/utils/delay";
 
 import type { Schema } from "@/lib/api/types";
-import { publicApiUrl } from "@/lib/env";
 import type { Platform } from "@/lib/platforms";
 import { db, resetDatabase, save } from "@/mocks/database";
-import { readToken, type MockUser } from "@/mocks/token";
-
-interface Context {
-  params: Record<string, string>;
-  url: URL;
-  user: MockUser;
-  /** The JSON body, typed as the caller expects it. */
-  body: <T>() => Promise<T>;
-}
-
-type Answer = object | null;
-
-class Refusal extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-/**
- * Wraps a mock endpoint with what every real one has: a short wait, a token
- * check and FastAPI's error shape. A null answer becomes 204 No Content.
- */
-function endpoint(
-  method: "get" | "post" | "put" | "patch" | "delete",
-  path: string,
-  answer: (context: Context) => Answer | Promise<Answer>,
-  status = 200,
-) {
-  return http[method](`${publicApiUrl}${path}`, async ({ request, params }) => {
-    await delay(250);
-    const token = request.headers.get("Authorization")?.replace("Bearer ", "");
-    const user = readToken("access", token);
-    if (!user) {
-      return HttpResponse.json({ detail: "Token expired" }, { status: 401 });
-    }
-    try {
-      const result = await answer({
-        params: params as Record<string, string>,
-        url: new URL(request.url),
-        user,
-        body: async <T>() => (await request.json()) as T,
-      });
-      if (method !== "get") save();
-      return result === null
-        ? new HttpResponse(null, { status: 204 })
-        : HttpResponse.json(result, { status });
-    } catch (error) {
-      if (!(error instanceof Refusal)) throw error;
-      return HttpResponse.json(
-        { detail: error.message },
-        { status: error.status },
-      );
-    }
-  });
-}
-
-const newId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
-
-function find<T extends { id: string }>(items: T[], id: string): T {
-  const item = items.find((entry) => entry.id === id);
-  if (!item) throw new Refusal(404, "We could not find that item.");
-  return item;
-}
-
-const allVariants = () => db().posts.flatMap((post) => post.variants);
+import {
+  endpoint,
+  find,
+  newId,
+  Refusal,
+  type Context,
+} from "@/mocks/endpoint";
+import { allVariants, postHandlers, publishDue } from "@/mocks/post-handlers";
+import type { MockUser } from "@/mocks/token";
 
 function workspaceFor(user: MockUser): Schema<"Workspace"> {
   const data = db();
@@ -81,6 +19,7 @@ function workspaceFor(user: MockUser): Schema<"Workspace"> {
     id: "ws-1",
     name: user.workspace,
     timezone: "Asia/Kolkata",
+    approval_required: true,
   };
   return data.workspace;
 }
@@ -90,15 +29,17 @@ const account = [
     "get",
     "/me",
     ({ user }): Schema<"Me"> => ({
-      id: "member-1",
+      id: user.id,
       name: user.name,
       email: user.email,
-      role: "owner",
+      email_verified: user.verified,
+      role: user.role,
       workspace: workspaceFor(user),
     }),
   ),
   endpoint("get", "/notifications", () => db().notifications),
   endpoint("get", "/dashboard/summary", (): Schema<"DashboardSummary"> => {
+    publishDue();
     const now = new Date();
     const week = {
       start: startOfWeek(now, { weekStartsOn: 1 }),
@@ -114,94 +55,16 @@ const account = [
       replies_sent_this_week: db().comments.filter(
         (c) => c.status === "sent" && thisWeek(c.created_at),
       ).length,
-      active_flows: db().flows.filter((f) => f.status === "active").length,
+      active_flows: db().flows.filter((f) => f.active).length,
     };
   }),
 ];
 
-const posts = [
-  endpoint("get", "/posts", ({ url }) => {
-    const from = new Date(url.searchParams.get("from") ?? 0);
-    const to = new Date(url.searchParams.get("to") ?? 8.64e15);
-    const wanted = url.searchParams.getAll("platform[]") as Platform[];
-    return db()
-      .posts.map((post) => ({
-        ...post,
-        variants: post.variants.filter((variant) => {
-          const at = new Date(variant.scheduled_at);
-          return (
-            at >= from &&
-            at < to &&
-            (wanted.length === 0 || wanted.includes(variant.platform))
-          );
-        }),
-      }))
-      .filter((post) => post.variants.length > 0);
-  }),
-  endpoint(
-    "post",
-    "/posts",
-    async ({ body }) => {
-      const input = await body<Schema<"PostCreate">>();
-      const post: Schema<"Post"> = {
-        ...input,
-        id: newId("post"),
-        variants: input.variants.map((variant) => ({
-          ...variant,
-          id: newId("variant"),
-        })),
-      };
-      db().posts.push(post);
-      return post;
-    },
-    201,
-  ),
-  endpoint("get", "/posts/:id", ({ params }) => find(db().posts, params.id)),
-  endpoint("patch", "/variants/:id", async ({ params, body }) => {
-    const variant = find(allVariants(), params.id);
-    if (variant.status === "published" || variant.status === "publishing") {
-      throw new Refusal(409, "A published post cannot be changed.");
-    }
-    return Object.assign(variant, await body<Schema<"VariantUpdate">>());
-  }),
-  endpoint("post", "/variants/:id/retry", ({ params }) => {
-    const variant = find(allVariants(), params.id);
-    if (variant.status !== "failed") {
-      throw new Refusal(409, "Only a failed post can be retried.");
-    }
-    variant.status = "published";
-    variant.permalink = `https://example.com/${variant.platform}/${variant.id}`;
-    delete variant.error;
-    return variant;
-  }),
-  endpoint("post", "/ai/variations", async ({ body }) => {
-    const { platform, caption } = await body<Schema<"VariationRequest">>();
-    await delay(700);
-    const openings: Record<Platform, string> = {
-      instagram: "Save this one for later.",
-      linkedin: "A short lesson from this week:",
-      youtube: "In this video:",
-    };
-    return { caption: `${openings[platform]}\n\n${caption}` };
-  }),
-  endpoint("post", "/media/upload-url", async ({ body }) => {
-    const { filename } = await body<Schema<"UploadUrlRequest">>();
-    const url = `${publicApiUrl}/mock-upload/${newId("file")}/${encodeURIComponent(filename)}`;
-    return { upload_url: url, file_url: url };
-  }),
-  // Stands in for the storage service, which takes no token.
-  http.put(
-    `${publicApiUrl}/mock-upload/:file/:name`,
-    () => new HttpResponse(null, { status: 200 }),
-  ),
-  endpoint("get", "/campaigns", () => db().campaigns),
-];
-
-const setFlowStatus =
-  (status: Schema<"FlowStatus">) =>
+const setFlowActive =
+  (active: boolean) =>
   ({ params }: Context) =>
     Object.assign(find(db().flows, params.id), {
-      status,
+      active,
       updated_at: new Date().toISOString(),
     });
 
@@ -214,7 +77,7 @@ const flows = [
       const flow: Schema<"Flow"> = {
         ...(await body<Schema<"FlowInput">>()),
         id: newId("flow"),
-        status: "draft",
+        active: false,
         last_run_at: null,
         updated_at: new Date().toISOString(),
       };
@@ -231,8 +94,8 @@ const flows = [
       { updated_at: new Date().toISOString() },
     ),
   ),
-  endpoint("post", "/flows/:id/activate", setFlowStatus("active")),
-  endpoint("post", "/flows/:id/deactivate", setFlowStatus("paused")),
+  endpoint("post", "/flows/:id/activate", setFlowActive(true)),
+  endpoint("post", "/flows/:id/deactivate", setFlowActive(false)),
   endpoint("get", "/flows/:id/runs", ({ params }) => {
     find(db().flows, params.id);
     return db().runs[params.id] ?? [];
@@ -320,6 +183,7 @@ const connections = [
 ];
 
 const workspace = [
+  endpoint("get", "/workspace", ({ user }) => workspaceFor(user)),
   endpoint("patch", "/workspace", async ({ user, body }) =>
     Object.assign(workspaceFor(user), await body<Schema<"WorkspaceUpdate">>()),
   ),
@@ -327,19 +191,14 @@ const workspace = [
     resetDatabase();
     return null;
   }),
-  endpoint("get", "/workspace/members", ({ user }): Schema<"Member">[] => [
-    {
-      id: "member-1",
-      name: user.name,
-      email: user.email,
-      role: "owner",
-      status: "active",
-    },
-    ...db().members,
-  ]),
+  endpoint("get", "/members", ({ user }): Schema<"Member">[] => {
+    const { id, name, email, role } = user;
+    const others = db().members.filter((member) => member.id !== id);
+    return [{ id, name, email, role, status: "active" }, ...others];
+  }),
   endpoint(
     "post",
-    "/workspace/members",
+    "/members",
     async ({ body }) => {
       const { email, role } = await body<Schema<"MemberInvite">>();
       if (db().members.some((member) => member.email === email)) {
@@ -357,24 +216,34 @@ const workspace = [
     },
     201,
   ),
-  endpoint("patch", "/workspace/members/:id", async ({ params, body }) =>
+  endpoint("patch", "/members/:id", async ({ params, body }) =>
     Object.assign(
       find(db().members, params.id),
       await body<Schema<"MemberUpdate">>(),
     ),
   ),
-  endpoint("delete", "/workspace/members/:id", ({ params }) => {
+  endpoint("delete", "/members/:id", ({ params }) => {
     const data = db();
     const { id } = find(data.members, params.id);
     data.members = data.members.filter((member) => member.id !== id);
     return null;
   }),
   endpoint("get", "/billing", () => db().billing),
+  // The real address is the payment provider's.
+  endpoint("post", "/billing/checkout", async ({ body }) => {
+    Object.assign(db().billing, await body<Schema<"CheckoutRequest">>(), {
+      status: "active",
+    });
+    return { checkout_url: `${window.location.origin}/app/settings` };
+  }),
+  endpoint("post", "/billing/cancel", () =>
+    Object.assign(db().billing, { status: "cancelled" }),
+  ),
 ];
 
 export const handlers = [
   ...account,
-  ...posts,
+  ...postHandlers,
   ...flows,
   ...comments,
   ...connections,

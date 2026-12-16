@@ -160,10 +160,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Revoke a refresh token
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Revoke a refresh token */
         post: {
             parameters: {
                 query?: never;
@@ -201,6 +198,156 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email a password reset link
+         * @description Not in the product brief. To confirm with backend. Always answer 204, so nobody can find out who has an account. The email links to /reset-password?token=...
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ForgotPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password
+         * @description Not in the product brief. To confirm with backend. The token works once and expires. Success ends every session of that user. 400 for a bad, used or expired token.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an email address
+         * @description Not in the product brief. To confirm with backend. Sign-up emails a link to /verify-email?token=... The token works once. 400 for a bad, used or expired token.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VerifyEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -208,10 +355,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Signed-in user and workspace
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Signed-in user and workspace */
         get: {
             parameters: {
                 query?: never;
@@ -258,7 +402,7 @@ export interface paths {
         };
         /**
          * Recent notifications
-         * @description Not in the original brief. To confirm with backend.
+         * @description Not in the product brief. To confirm with backend.
          */
         get: {
             parameters: {
@@ -356,6 +500,8 @@ export interface paths {
                     from: string;
                     to: string;
                     "platform[]"?: components["schemas"]["Platform"][];
+                    campaign?: string;
+                    status?: components["schemas"]["PostStatus"];
                 };
                 header?: never;
                 path?: never;
@@ -384,7 +530,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a post with its variants */
+        /**
+         * Create a post with its variants
+         * @description To publish now, send status scheduled with scheduled_at set to the current time.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -431,10 +580,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * One post with every variant
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** One post with every variant */
         get: {
             parameters: {
                 query?: never;
@@ -468,10 +614,74 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete a post */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Edit a post and its variants */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PostUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Post"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/variants/{id}": {
@@ -534,10 +744,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Publish a failed variant again
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Publish a failed variant again */
         post: {
             parameters: {
                 query?: never;
@@ -575,7 +782,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/ai/variations": {
+    "/variants/{id}/ai-adapt": {
         parameters: {
             query?: never;
             header?: never;
@@ -585,19 +792,21 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Rewrite a caption for a platform
-         * @description Not in the original brief. To confirm with backend.
+         * Rewrite the base caption for this variant's platform
+         * @description Returns a suggestion and saves nothing. The user reviews it first. The request body is to be confirmed with backend.
          */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    id: string;
+                };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["VariationRequest"];
+                    "application/json": components["schemas"]["AdaptRequest"];
                 };
             };
             responses: {
@@ -607,7 +816,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Variation"];
+                        "application/json": components["schemas"]["Adaptation"];
                     };
                 };
                 /** @description Error */
@@ -625,6 +834,183 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/platforms/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Caption and media limits per platform
+         * @description Not in the product brief. To confirm with backend.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformLimits"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaigns in the workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Campaign"][];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a campaign */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CampaignInput"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Campaign"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a campaign */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CampaignUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Campaign"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/media/upload-url": {
@@ -670,54 +1056,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Campaigns in the workspace
-         * @description Not in the original brief. To confirm with backend.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Campaign"][];
-                    };
-                };
-                /** @description Error */
-                default: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["HTTPError"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -940,10 +1278,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Turn a flow off
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Turn a flow off */
         post: {
             parameters: {
                 query?: never;
@@ -1119,10 +1454,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Edit a rule or switch it on or off
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Edit a rule or switch it on or off */
         patch: {
             parameters: {
                 query?: never;
@@ -1499,13 +1831,39 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Workspace"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
-        /**
-         * Delete the workspace
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Delete the workspace */
         delete: {
             parameters: {
                 query?: never;
@@ -1535,10 +1893,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /**
-         * Rename or change time zone
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Rename or change time zone */
         patch: {
             parameters: {
                 query?: never;
@@ -1574,17 +1929,14 @@ export interface paths {
         };
         trace?: never;
     };
-    "/workspace/members": {
+    "/members": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Team members
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Team members */
         get: {
             parameters: {
                 query?: never;
@@ -1615,10 +1967,7 @@ export interface paths {
             };
         };
         put?: never;
-        /**
-         * Invite a member
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Invite a member */
         post: {
             parameters: {
                 query?: never;
@@ -1658,7 +2007,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/workspace/members/{id}": {
+    "/members/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1668,10 +2017,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Remove a member
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Remove a member */
         delete: {
             parameters: {
                 query?: never;
@@ -1703,10 +2049,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /**
-         * Change a role
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Change a role */
         patch: {
             parameters: {
                 query?: never;
@@ -1744,6 +2087,100 @@ export interface paths {
         };
         trace?: never;
     };
+    "/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a payment */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CheckoutRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Checkout"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel at the end of the cycle */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Billing"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing": {
         parameters: {
             query?: never;
@@ -1751,10 +2188,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Plan and invoices
-         * @description Not in the original brief. To confirm with backend.
-         */
+        /** Plan and invoices */
         get: {
             parameters: {
                 query?: never;
@@ -1799,7 +2233,7 @@ export interface components {
         /** @enum {string} */
         Platform: "instagram" | "linkedin" | "youtube";
         /** @enum {string} */
-        PostStatus: "draft" | "scheduled" | "publishing" | "published" | "failed";
+        PostStatus: "draft" | "pending_approval" | "scheduled" | "publishing" | "published" | "failed";
         HTTPError: {
             detail: string;
         };
@@ -1819,6 +2253,16 @@ export interface components {
         RefreshRequest: {
             refresh_token: string;
         };
+        ForgotPasswordRequest: {
+            email: string;
+        };
+        ResetPasswordRequest: {
+            token: string;
+            password: string;
+        };
+        VerifyEmailRequest: {
+            token: string;
+        };
         TokenPair: {
             access_token: string;
             refresh_token: string;
@@ -1829,17 +2273,22 @@ export interface components {
             name: string;
             /** @description IANA name, such as Asia/Kolkata */
             timezone: string;
+            /** @description Posts by editors need a reviewer before they are scheduled. To confirm with backend. */
+            approval_required: boolean;
         };
         WorkspaceUpdate: {
             name?: string;
             timezone?: string;
+            approval_required?: boolean;
         };
         /** @enum {string} */
-        Role: "owner" | "admin" | "member";
+        Role: "owner" | "admin" | "editor" | "reviewer" | "viewer";
         Me: {
             id: string;
             name: string;
             email: string;
+            /** @description To confirm with backend. */
+            email_verified: boolean;
             role: components["schemas"]["Role"];
             workspace: components["schemas"]["Workspace"];
         };
@@ -1861,54 +2310,78 @@ export interface components {
             url: string;
             /** @enum {string} */
             type: "image" | "video";
+            width?: number;
+            height?: number;
+            duration_s?: number;
         };
         PostVariant: {
             id: string;
             platform: components["schemas"]["Platform"];
             account_id: string;
             caption: string;
+            /** @description YouTube only */
+            title?: string;
             media: components["schemas"]["Media"][];
             /** Format: date-time */
             scheduled_at: string;
             status: components["schemas"]["PostStatus"];
+            platform_post_id?: string;
             permalink?: string;
             error?: string;
         };
         Post: {
             id: string;
+            workspace_id: string;
             title: string;
             campaign_id?: string;
+            /** @description The shared caption that each variant starts from. To confirm with backend. */
+            base_caption?: string;
             variants: components["schemas"]["PostVariant"][];
+            created_by: string;
         };
-        VariantCreate: {
+        VariantInput: {
+            /** @description Set when the variant already exists */
+            id?: string;
             platform: components["schemas"]["Platform"];
             account_id: string;
             caption: string;
+            title?: string;
             media: components["schemas"]["Media"][];
             /** Format: date-time */
             scheduled_at: string;
             /** @enum {string} */
-            status: "draft" | "scheduled";
+            status: "draft" | "pending_approval" | "scheduled";
         };
         PostCreate: {
             title: string;
             campaign_id?: string;
-            variants: components["schemas"]["VariantCreate"][];
+            base_caption?: string;
+            variants: components["schemas"]["VariantInput"][];
+        };
+        PostUpdate: {
+            title?: string;
+            campaign_id?: string | null;
+            base_caption?: string;
+            /** @description The full list. Variants with an id are changed, those without one are added, and any left out are removed. Variants that are publishing or published are never touched. To confirm with backend. */
+            variants?: components["schemas"]["VariantInput"][];
         };
         VariantUpdate: {
             caption?: string;
+            title?: string;
             media?: components["schemas"]["Media"][];
             /** Format: date-time */
             scheduled_at?: string;
             /** @enum {string} */
-            status?: "draft" | "scheduled";
+            status?: "draft" | "pending_approval" | "scheduled";
         };
-        VariationRequest: {
-            platform: components["schemas"]["Platform"];
+        AdaptRequest: {
+            /** @description The base caption to rewrite */
             caption: string;
         };
-        Variation: {
+        Adaptation: {
             caption: string;
+            /** @description YouTube only */
+            title?: string;
         };
         UploadUrlRequest: {
             filename: string;
@@ -1923,9 +2396,45 @@ export interface components {
         Campaign: {
             id: string;
             name: string;
+            goal: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
         };
-        /** @enum {string} */
-        FlowStatus: "draft" | "active" | "paused";
+        CampaignInput: {
+            name: string;
+            goal: string;
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+        };
+        CampaignUpdate: {
+            name?: string;
+            goal?: string;
+            /** Format: date */
+            starts_on?: string;
+            /** Format: date */
+            ends_on?: string;
+        };
+        PlatformLimits: {
+            platform: components["schemas"]["Platform"];
+            max_caption: number;
+            /** @description Null when the platform has no title */
+            max_title: number | null;
+            media: {
+                types: string[];
+                min_count: number;
+                max_count: number;
+                image_max_mb: number | null;
+                video_max_mb: number | null;
+                video_min_s: number | null;
+                video_max_s: number | null;
+                min_ratio: number | null;
+                max_ratio: number | null;
+            };
+        };
         /** @enum {string} */
         FlowNodeType: "trigger" | "wait" | "condition" | "action";
         FlowNode: {
@@ -1950,22 +2459,20 @@ export interface components {
             /** @description yes or no when the source is a condition */
             sourceHandle?: string | null;
         };
-        FlowGraph: {
-            nodes: components["schemas"]["FlowNode"][];
-            edges: components["schemas"]["FlowEdge"][];
-        };
         Flow: {
             id: string;
             name: string;
-            status: components["schemas"]["FlowStatus"];
-            graph: components["schemas"]["FlowGraph"];
+            active: boolean;
+            nodes: components["schemas"]["FlowNode"][];
+            edges: components["schemas"]["FlowEdge"][];
             last_run_at: string | null;
             /** Format: date-time */
             updated_at: string;
         };
         FlowInput: {
             name: string;
-            graph: components["schemas"]["FlowGraph"];
+            nodes: components["schemas"]["FlowNode"][];
+            edges: components["schemas"]["FlowEdge"][];
         };
         FlowRun: {
             id: string;
@@ -1986,37 +2493,55 @@ export interface components {
         CommentPlatform: "instagram" | "linkedin";
         RuleScope: {
             /** @enum {string} */
-            type: "all" | "selected" | "campaign";
-            post_ids?: string[];
-            campaign_id?: string;
-        };
-        RuleTrigger: {
+            type: "all_posts";
+        } | {
             /** @enum {string} */
-            type: "keywords" | "questions" | "any";
-            keywords?: string[];
+            type: "posts";
+            post_ids: string[];
+        } | {
+            /** @enum {string} */
+            type: "campaign";
+            campaign_id: string;
+        };
+        RuleMatch: {
+            /** @enum {string} */
+            type: "keyword";
+            keywords: string[];
+        } | {
+            /** @enum {string} */
+            type: "question";
+        } | {
+            /** @enum {string} */
+            type: "any";
         };
         RuleReply: {
             /** @enum {string} */
-            type: "templates" | "ai";
-            templates?: string[];
-            tone?: string;
-            guidance?: string;
-        };
-        RuleSafety: {
+            mode: "template";
+            templates: string[];
+        } | {
             /** @enum {string} */
-            mode: "review" | "auto";
+            mode: "ai";
+            tone: string;
+            guidance: string;
+        };
+        RuleLimits: {
             max_per_hour: number;
-            delay_min_seconds: number;
-            delay_max_seconds: number;
+            /** @description Shortest and longest random delay */
+            delay_seconds: [
+                number,
+                number
+            ];
         };
         CommentRuleInput: {
             name: string;
-            enabled: boolean;
             platforms: components["schemas"]["CommentPlatform"][];
             scope: components["schemas"]["RuleScope"];
-            trigger: components["schemas"]["RuleTrigger"];
+            match: components["schemas"]["RuleMatch"];
             reply: components["schemas"]["RuleReply"];
-            safety: components["schemas"]["RuleSafety"];
+            /** @enum {string} */
+            approval: "auto" | "review";
+            limits: components["schemas"]["RuleLimits"];
+            active: boolean;
         };
         CommentRule: components["schemas"]["CommentRuleInput"] & {
             id: string;
@@ -2025,12 +2550,14 @@ export interface components {
         };
         CommentRuleUpdate: {
             name?: string;
-            enabled?: boolean;
             platforms?: components["schemas"]["CommentPlatform"][];
             scope?: components["schemas"]["RuleScope"];
-            trigger?: components["schemas"]["RuleTrigger"];
+            match?: components["schemas"]["RuleMatch"];
             reply?: components["schemas"]["RuleReply"];
-            safety?: components["schemas"]["RuleSafety"];
+            /** @enum {string} */
+            approval?: "auto" | "review";
+            limits?: components["schemas"]["RuleLimits"];
+            active?: boolean;
         };
         /** @enum {string} */
         CommentStatus: "pending" | "sent" | "skipped" | "failed";
@@ -2098,6 +2625,14 @@ export interface components {
             /** Format: date-time */
             renews_at: string;
             invoices: components["schemas"]["Invoice"][];
+        };
+        CheckoutRequest: {
+            plan: string;
+            /** @enum {string} */
+            cycle: "monthly" | "yearly";
+        };
+        Checkout: {
+            checkout_url: string;
         };
     };
     responses: never;

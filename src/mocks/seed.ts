@@ -1,6 +1,7 @@
-import { addDays, setHours, setMinutes, startOfDay, subHours } from "date-fns";
+import { addDays, format, setHours, setMinutes, startOfDay, subHours } from "date-fns";
 
 import type { Schema } from "@/lib/api/types";
+import { publicApiUrl } from "@/lib/env";
 import { platformInfo, type Platform } from "@/lib/platforms";
 
 type Post = Schema<"Post">;
@@ -9,6 +10,8 @@ type Variant = Schema<"PostVariant">;
 export interface Database {
   workspace: Schema<"Workspace"> | null;
   posts: Post[];
+  /** When each publishing variant started, by variant id. */
+  publishing: Record<string, number>;
   campaigns: Schema<"Campaign">[];
   flows: Schema<"Flow">[];
   runs: Record<string, Schema<"FlowRun">[]>;
@@ -52,6 +55,36 @@ const suffix: Record<Platform, string> = {
   youtube: "\n\nSubscribe for a new video every week.",
 };
 
+const pendingPost = 8;
+
+const hues = ["#d9572b", "#f2b79f", "#a83d1a", "#5e5d59"];
+
+/** A plain drawing, so that no photo of a real person or place is needed. */
+function seedMedia(platform: Platform, index: number): Variant["media"] {
+  if (platform === "linkedin") return [];
+  if (platform === "youtube") {
+    return [
+      {
+        url: `${publicApiUrl}/mock-upload/seed/video-${index}.mp4`,
+        type: "video",
+        width: 1920,
+        height: 1080,
+        duration_s: 94,
+      },
+    ];
+  }
+  const color = hues[index % hues.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#f4f1ec"/><circle cx="${3 + (index % 4)}" cy="5" r="3.2" fill="${color}"/></svg>`;
+  return [
+    {
+      url: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+      type: "image",
+      width: 1080,
+      height: 1080,
+    },
+  ];
+}
+
 function seedPosts(now: Date): Post[] {
   return rows.map(([day, hour, title, campaign, platforms, caption], i) => {
     const base = setMinutes(setHours(startOfDay(addDays(now, day)), hour), 0);
@@ -61,12 +94,14 @@ function seedPosts(now: Date): Post[] {
       const past = at < now;
       const failed = i === 5 && platform === "youtube";
       const draft = i === 9 && platform === "linkedin";
+      const pending = i === pendingPost;
       return {
         id: `${id}-${platform}`,
         platform,
         account_id: accounts[platform],
         caption: caption + suffix[platform],
-        media: [],
+        ...(platform === "youtube" && { title }),
+        media: seedMedia(platform, i),
         scheduled_at: at.toISOString(),
         status: failed
           ? "failed"
@@ -74,7 +109,9 @@ function seedPosts(now: Date): Post[] {
             ? "published"
             : draft
               ? "draft"
-              : "scheduled",
+              : pending
+                ? "pending_approval"
+                : "scheduled",
         ...(failed && {
           error: "YouTube refused the upload: the video file is missing.",
         }),
@@ -82,7 +119,15 @@ function seedPosts(now: Date): Post[] {
           !failed && { permalink: `https://example.com/${platform}/${id}` }),
       };
     });
-    return { id, title, ...(campaign && { campaign_id: campaign }), variants };
+    return {
+      id,
+      workspace_id: "ws-1",
+      created_by: pendingPost === i ? "member-3" : "member-1",
+      title,
+      base_caption: caption,
+      ...(campaign && { campaign_id: campaign }),
+      variants,
+    };
   });
 }
 
@@ -112,60 +157,54 @@ function seedFlows(now: Date): Schema<"Flow">[] {
     {
       id: "flow-1",
       name: "Recycle winners",
-      status: "active",
+      active: true,
       last_run_at: ago(5),
       updated_at: ago(80),
-      graph: {
-        nodes: [
-          node("n1", "trigger", 200, 0, "post_published"),
-          node("n2", "wait", 200, 130, "duration", { hours: 24 }),
-          node("n3", "condition", 200, 260, "engagement", { above: "median" }),
-          node("n4", "action", 40, 410, "cross_post", { platform: "linkedin" }),
-          node("n5", "action", 360, 410, "rewrite_reschedule", { days: 7 }),
-        ],
-        edges: [
-          edge("n1", "n2"),
-          edge("n2", "n3"),
-          edge("n3", "n4", "yes"),
-          edge("n3", "n5", "no"),
-        ],
-      },
+      nodes: [
+        node("n1", "trigger", 200, 0, "post_published"),
+        node("n2", "wait", 200, 130, "duration", { hours: 24 }),
+        node("n3", "condition", 200, 260, "engagement", { above: "median" }),
+        node("n4", "action", 40, 410, "cross_post", { platform: "linkedin" }),
+        node("n5", "action", 360, 410, "rewrite_reschedule", { days: 7 }),
+      ],
+      edges: [
+        edge("n1", "n2"),
+        edge("n2", "n3"),
+        edge("n3", "n4", "yes"),
+        edge("n3", "n5", "no"),
+      ],
     },
     {
       id: "flow-2",
       name: "Lead capture from comments",
-      status: "active",
+      active: true,
       last_run_at: ago(1),
       updated_at: ago(200),
-      graph: {
-        nodes: [
-          node("n1", "trigger", 200, 0, "new_comment"),
-          node("n2", "condition", 200, 130, "comment_contains", {
-            keyword: "price",
-          }),
-          node("n3", "action", 40, 280, "send_dm", {
-            message: "Thanks for asking! Here is our price list.",
-          }),
-          node("n4", "action", 360, 280, "notify_slack", {
-            channel: "#social",
-          }),
-        ],
-        edges: [edge("n1", "n2"), edge("n2", "n3", "yes"), edge("n2", "n4", "no")],
-      },
+      nodes: [
+        node("n1", "trigger", 200, 0, "new_comment"),
+        node("n2", "condition", 200, 130, "comment_contains", {
+          keyword: "price",
+        }),
+        node("n3", "action", 40, 280, "send_dm", {
+          message: "Thanks for asking! Here is our price list.",
+        }),
+        node("n4", "action", 360, 280, "notify_slack", {
+          channel: "#social",
+        }),
+      ],
+      edges: [edge("n1", "n2"), edge("n2", "n3", "yes"), edge("n2", "n4", "no")],
     },
     {
       id: "flow-3",
       name: "Launch week",
-      status: "draft",
+      active: false,
       last_run_at: null,
       updated_at: ago(30),
-      graph: {
-        nodes: [
-          node("n1", "trigger", 200, 0, "schedule", { time: "09:00" }),
-          node("n2", "action", 200, 130, "cross_post", { platform: "youtube" }),
-        ],
-        edges: [edge("n1", "n2")],
-      },
+      nodes: [
+        node("n1", "trigger", 200, 0, "schedule", { time: "09:00" }),
+        node("n2", "action", 200, 130, "cross_post", { platform: "youtube" }),
+      ],
+      edges: [edge("n1", "n2")],
     },
   ];
 }
@@ -230,59 +269,47 @@ function seedRules(now: Date): Schema<"CommentRule">[] {
     {
       id: "rule-1",
       name: "Answer questions",
-      enabled: true,
+      active: true,
       platforms: ["instagram", "linkedin"],
-      scope: { type: "all" },
-      trigger: { type: "questions" },
+      scope: { type: "all_posts" },
+      match: { type: "question" },
       reply: {
-        type: "ai",
+        mode: "ai",
         tone: "Friendly",
         guidance: "Keep it under two sentences. Never promise a date.",
       },
-      safety: {
-        mode: "review",
-        max_per_hour: 10,
-        delay_min_seconds: 60,
-        delay_max_seconds: 300,
-      },
+      approval: "review",
+      limits: { max_per_hour: 10, delay_seconds: [60, 300] },
       created_at,
     },
     {
       id: "rule-2",
       name: "Price requests",
-      enabled: true,
+      active: true,
       platforms: ["instagram"],
       scope: { type: "campaign", campaign_id: "camp-festive" },
-      trigger: { type: "keywords", keywords: ["price", "cost", "rate"] },
+      match: { type: "keyword", keywords: ["price", "cost", "rate"] },
       reply: {
-        type: "templates",
+        mode: "template",
         templates: [
           "Hi {first_name}, thanks for asking! The price list is in our bio.",
           "Thanks {first_name}! We have just sent you the details.",
         ],
       },
-      safety: {
-        mode: "auto",
-        max_per_hour: 20,
-        delay_min_seconds: 30,
-        delay_max_seconds: 180,
-      },
+      approval: "auto",
+      limits: { max_per_hour: 20, delay_seconds: [30, 180] },
       created_at,
     },
     {
       id: "rule-3",
       name: "Thank everyone",
-      enabled: false,
+      active: false,
       platforms: ["linkedin"],
-      scope: { type: "all" },
-      trigger: { type: "any" },
-      reply: { type: "templates", templates: ["Thank you, {first_name}!"] },
-      safety: {
-        mode: "review",
-        max_per_hour: 5,
-        delay_min_seconds: 120,
-        delay_max_seconds: 600,
-      },
+      scope: { type: "all_posts" },
+      match: { type: "any" },
+      reply: { mode: "template", templates: ["Thank you, {first_name}!"] },
+      approval: "review",
+      limits: { max_per_hour: 5, delay_seconds: [120, 600] },
       created_at,
     },
   ];
@@ -330,12 +357,14 @@ function seedComments(now: Date): Schema<"Comment">[] {
 /** Example data placed around the current date, so no screen looks stale. */
 export function createDatabase(now = new Date()): Database {
   const ago = (hours: number) => subHours(now, hours).toISOString();
+  const day = (offset: number) => format(addDays(now, offset), "yyyy-MM-dd");
   return {
     workspace: null,
     posts: seedPosts(now),
+    publishing: {},
     campaigns: [
-      { id: "camp-festive", name: "Festive launch" },
-      { id: "camp-tips", name: "Weekly tips" },
+      { id: "camp-festive", name: "Festive launch", goal: "Bookings for the festive content kit", starts_on: day(0), ends_on: day(14) },
+      { id: "camp-tips", name: "Weekly tips", goal: "Stay useful between launches", starts_on: day(-30), ends_on: day(60) },
     ],
     flows: seedFlows(now),
     runs: seedRuns(now),
@@ -344,6 +373,7 @@ export function createDatabase(now = new Date()): Database {
     connections: [
       { id: "acc-instagram", platform: "instagram", status: "connected", account_name: "@kiteandco", avatar_url: null, connected_at: ago(900) },
       { id: "acc-linkedin", platform: "linkedin", status: "connected", account_name: "Kite & Co.", avatar_url: null, connected_at: ago(880) },
+      { id: "acc-linkedin-asha", platform: "linkedin", status: "connected", account_name: "Asha Rao (personal)", avatar_url: null, connected_at: ago(700) },
       { id: "acc-youtube", platform: "youtube", status: "expired", account_name: "Kite & Co. Studio", avatar_url: null, connected_at: ago(2400) },
     ],
     notifications: [
@@ -353,7 +383,7 @@ export function createDatabase(now = new Date()): Database {
     ],
     members: [
       { id: "member-2", name: "Vikram Shah", email: "vikram@murmur.test", role: "admin", status: "active" },
-      { id: "member-3", name: "Leela Nair", email: "leela@murmur.test", role: "member", status: "invited" },
+      { id: "member-3", name: "Leela Nair", email: "editor@murmur.test", role: "editor", status: "active" },
     ],
     billing: {
       plan: "Growth",

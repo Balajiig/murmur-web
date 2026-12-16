@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AppNav } from "@/components/app/app-nav";
 import { Topbar } from "@/components/app/topbar";
+import { VerifyEmailBanner } from "@/components/app/verify-email-banner";
 import { Logo } from "@/components/brand/logo";
 import { Providers } from "@/components/providers";
 
@@ -35,6 +36,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <Topbar />
+          <VerifyEmailBanner />
           <main
             id="main"
             tabIndex={-1}
