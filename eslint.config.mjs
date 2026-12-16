@@ -7,6 +7,9 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Generated files.
+    "public/mockServiceWorker.js",
+    "src/lib/api/schema.d.ts",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
