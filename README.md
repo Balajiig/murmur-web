@@ -88,6 +88,8 @@ The script takes the last commit, builds it in Azure's own build container, uplo
 
 `swa deploy` does not work here. It skips Azure's build, which a Next.js app with a server needs.
 
+Static Web Apps runs Node 20 or 22 only, so the deployed site uses Node 22. Local work stays on 24.
+
 **Environment variables.** `NEXT_PUBLIC_*` values are fixed when the site is built, so they live in `scripts/deploy-azure.sh`. Change them there and deploy again. Values that only the server reads, such as `API_URL`, go in Azure under the Static Web App's "Environment variables".
 
 **Preview and launch.** Until launch, search engines are kept out, every page carries a preview banner, signup is closed and "Start free" opens the demo login. To launch, set `NEXT_PUBLIC_SITE_LIVE` to `true` in the script and deploy. Before that, connect FastAPI: set `NEXT_PUBLIC_API_MOCKING` to `disabled` and add `NEXT_PUBLIC_API_URL` and `API_URL`.

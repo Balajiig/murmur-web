@@ -46,11 +46,13 @@ echo "Deploying $(git log -1 --format='%h %s') to $APP"
 # Only committed files go in, so .env files and local builds stay here. The
 # container, and everything it built, is deleted afterwards. The working copy is
 # kept in memory, because Azure's client makes a second copy of it on disk.
+# Static Web Apps only runs Node 20 and 22, so the build there uses 22.
 git archive HEAD | docker run --rm --interactive \
   --tmpfs /murmur:exec,size=3g \
   --tmpfs /root/.npm:size=1g \
   --tmpfs /tmp:exec,size=2g \
   --env DEPLOYMENT_TOKEN \
+  --env NODE_VERSION=22 \
   --env NEXT_PUBLIC_API_MOCKING=enabled \
   --env NEXT_PUBLIC_SITE_URL=https://www.get-murmur.com \
   --env NEXT_PUBLIC_SUPPORT_EMAIL=support@ybonesolutions.com \
