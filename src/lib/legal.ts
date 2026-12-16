@@ -5,6 +5,8 @@ import { join } from "node:path";
 
 import matter from "gray-matter";
 
+import { site } from "@/lib/site";
+
 export type LegalSlug = "privacy" | "terms" | "refund" | "disclaimer";
 
 export const legalTitles: Record<LegalSlug, string> = {
@@ -32,6 +34,19 @@ function formatDate(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
 
+/**
+ * The page header already shows the title and date from the front matter, so
+ * their copies at the top of the body are not rendered a second time.
+ */
+function prepareBody(content: string): string {
+  const body = content
+    .replace(/^\s*# .+\r?\n/, "")
+    .replace(/^\s*\*\*Last updated:\*\*.*\r?\n/, "");
+  return site.supportEmail
+    ? body.replaceAll("[SUPPORT EMAIL]", site.supportEmail)
+    : body;
+}
+
 export function getLegalDocument(slug: LegalSlug): LegalDocument {
   const file = join(process.cwd(), "src/content/legal", `${slug}.md`);
   if (!existsSync(file)) {
@@ -41,6 +56,6 @@ export function getLegalDocument(slug: LegalSlug): LegalDocument {
   return {
     title: typeof data.title === "string" ? data.title : legalTitles[slug],
     lastUpdated: formatDate(data.lastUpdated),
-    body: content,
+    body: prepareBody(content),
   };
 }

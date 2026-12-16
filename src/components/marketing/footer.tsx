@@ -38,10 +38,10 @@ export function Footer() {
     <footer className="border-t">
       <Container className="grid gap-10 py-16 sm:grid-cols-3 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="sm:col-span-3 lg:col-span-1">
-          <Link href="/" aria-label="Murmur home" className="inline-block">
+          <Link href="/" aria-label="Murmur home" className="inline-flex">
             <Logo />
           </Link>
-          <p className="mt-4 text-muted-foreground">{site.tagline}</p>
+          <p className="mt-2 text-muted-foreground">{site.tagline}</p>
           <p className="mt-2 text-sm">
             {site.supportEmail ? (
               <a

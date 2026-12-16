@@ -8,8 +8,8 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;
 
-/** Set to true once murmur-mark.png and murmur-logo.png are in public/brand/. */
-export const BRAND_ASSETS_READY = false;
+/** False falls back to a placeholder orb and text wordmark. */
+export const BRAND_ASSETS_READY = true;
 
 export const navLinks = [
   { label: "How it works", href: "/#how" },

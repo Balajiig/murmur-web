@@ -125,6 +125,10 @@
   .legal-prose {
     @apply leading-7 text-foreground;
   }
+  /* Address blocks in the policies use single line breaks. */
+  .legal-prose p {
+    @apply whitespace-pre-line;
+  }
   .legal-prose > * + * {
     @apply mt-5;
   }
