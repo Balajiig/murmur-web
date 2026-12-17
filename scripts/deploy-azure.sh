@@ -1,68 +1,43 @@
 #!/usr/bin/env bash
-# Deploys the last commit to Azure Static Web Apps from this machine.
-#
-# Azure's own build system (Oryx) has to build a Next.js app that has a server,
-# so this runs Azure's deploy client in Docker: the image its GitHub Action
-# uses. `swa deploy` skips that build, and fails.
+# Build Murmur on this machine and zip-deploy it to Azure App Service.
+# No Docker, no GitHub Actions. Run from anywhere: ./scripts/deploy-azure.sh
+# Override names if needed: APP=my-other-name ./scripts/deploy-azure.sh
 set -euo pipefail
+
+RG="${RG:-murmur-rg}"
+APP="${APP:-murmur-web}"
+
 cd "$(dirname "$0")/.."
 
-APP=murmur-web-prod
-GROUP=murmur-rg
-BRANCH=feat/murmur-frontend
-IMAGE=mcr.microsoft.com/appsvc/staticappsclient:stable
-MIN_FREE_MB=1500
-MIN_MEMORY_MB=4000
+echo "Node $(node -v)"
+az account show --query user.name -o tsv >/dev/null || { echo "Run: az login"; exit 1; }
+command -v zip >/dev/null || { echo "Install zip first: sudo apt install zip"; exit 1; }
 
-fail() { echo "Not deployed: $*" >&2; exit 1; }
+echo "1/4 Installing and building"
+npm ci
+npm run build
 
-command -v docker >/dev/null || fail "Docker is not installed."
-docker info >/dev/null 2>&1 || fail "Docker is not running."
-command -v az >/dev/null || fail "the Azure CLI is not installed."
+STANDALONE=.next/standalone
+[ -f "$STANDALONE/server.js" ] || {
+  echo "No standalone build found. next.config.ts needs: output: \"standalone\""
+  exit 1
+}
 
-branch=$(git branch --show-current)
-[ "$branch" = "$BRANCH" ] || fail "you are on '$branch'. Deploys run from '$BRANCH'."
-[ -z "$(git status --porcelain)" ] || fail "commit or stash your changes first."
+echo "2/4 Adding static files"
+cp -r public "$STANDALONE/"
+mkdir -p "$STANDALONE/.next"
+cp -r .next/static "$STANDALONE/.next/"
 
-free=$(df --output=avail -BM "$(docker info --format '{{.DockerRootDir}}')" | tail -1 | tr -dc 0-9)
-[ "$free" -ge "$MIN_FREE_MB" ] ||
-  fail "the build needs $MIN_FREE_MB MB of free disk space and there are $free MB."
+# Secrets never leave this machine (.env holds Azure login details).
+# NEXT_PUBLIC_* values are already baked into the build.
+rm -f "$STANDALONE"/.env*
 
-memory=$(free -m | awk '/^Mem:/ { print $7 }')
-[ "$memory" -ge "$MIN_MEMORY_MB" ] ||
-  fail "the build needs $MIN_MEMORY_MB MB of free memory and there are $memory MB."
+echo "3/4 Zipping"
+rm -f deploy.zip
+(cd "$STANDALONE" && zip -qr ../../deploy.zip . -x '.env*')
+du -h deploy.zip
 
-host=$(az staticwebapp show --name "$APP" --resource-group "$GROUP" \
-  --query defaultHostname -o tsv) || fail "run 'az login' first."
+echo "4/4 Uploading to $APP"
+az webapp deploy -g "$RG" -n "$APP" --src-path deploy.zip --type zip --clean true
 
-# Passed to the container by name only, so it never shows in a command line.
-DEPLOYMENT_TOKEN=$(az staticwebapp secrets list --name "$APP" --resource-group "$GROUP" \
-  --query properties.apiKey -o tsv) || fail "could not read the deployment token."
-export DEPLOYMENT_TOKEN
-[ -n "$DEPLOYMENT_TOKEN" ] || fail "the deployment token is empty."
-
-echo "Deploying $(git log -1 --format='%h %s') to $APP"
-
-# Only committed files go in, so .env files and local builds stay here. The
-# container, and everything it built, is deleted afterwards. The working copy is
-# kept in memory, because Azure's client makes a second copy of it on disk.
-# Static Web Apps only runs Node 20 and 22, so the build there uses 22.
-git archive HEAD | docker run --rm --interactive \
-  --tmpfs /murmur:exec,size=3g \
-  --tmpfs /root/.npm:size=1g \
-  --tmpfs /tmp:exec,size=2g \
-  --env DEPLOYMENT_TOKEN \
-  --env NODE_VERSION=22 \
-  --env NEXT_PUBLIC_API_MOCKING=enabled \
-  --env NEXT_PUBLIC_SITE_URL=https://www.get-murmur.com \
-  --env NEXT_PUBLIC_SUPPORT_EMAIL=support@ybonesolutions.com \
-  --env NEXT_PUBLIC_SITE_LIVE="${NEXT_PUBLIC_SITE_LIVE:-false}" \
-  --env NEXT_TELEMETRY_DISABLED=1 \
-  --entrypoint bash "$IMAGE" -c '
-    set -e
-    tar -x -C /murmur
-    cd /bin/staticsites
-    ./StaticSitesClient upload --workdir /murmur --app / --api "" --outputLocation ""
-  '
-
-echo "Deployed: https://$host"
+echo "Done: https://$APP.azurewebsites.net"
