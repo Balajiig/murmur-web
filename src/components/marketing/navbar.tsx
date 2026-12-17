@@ -34,7 +34,7 @@ export function Navbar() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7 text-sm font-medium">
+          <ul className="flex items-center gap-5 text-sm font-medium whitespace-nowrap lg:gap-7">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
