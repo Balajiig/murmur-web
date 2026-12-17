@@ -13,7 +13,7 @@ import type { Schema } from "@/lib/api/types";
 import { defaultAppPath } from "@/lib/auth/next-path";
 import { signupSchema, type SignupValues } from "@/lib/auth/schemas";
 import { signUp } from "@/lib/auth/session";
-import { plans } from "@/lib/plans";
+import { plans } from "@/config/pricing";
 
 /** The plan and billing cycle picked on the pricing page, if any. */
 function readChoice(): Pick<Schema<"SignupRequest">, "plan" | "cycle"> {
@@ -22,7 +22,11 @@ function readChoice(): Pick<Schema<"SignupRequest">, "plan" | "cycle"> {
   if (!plan) return {};
   return {
     plan: plan.id,
-    cycle: params.get("cycle") === "yearly" ? "yearly" : "monthly",
+    // Pricing links send ?billing=; older links sent ?cycle=.
+    cycle:
+      (params.get("billing") ?? params.get("cycle")) === "yearly"
+        ? "yearly"
+        : "monthly",
   };
 }
 
