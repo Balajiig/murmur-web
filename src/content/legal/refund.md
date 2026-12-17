@@ -1,11 +1,11 @@
 ---
 title: Refund and Cancellation Policy
-lastUpdated: 2026-12-16
+lastUpdated: 2026-12-17
 ---
 
 # Refund and Cancellation Policy
 
-**Last updated:** 16 December 2026
+**Last updated:** 17 December 2026
 
 This policy explains how cancellations and refunds work for **Murmur**, operated by **YBOne Strategic Solutions Private Limited**. It forms part of our [Terms of Service](/terms).
 
@@ -38,7 +38,7 @@ We will refund you, in full or in part, if:
 
 ## 6. How to request a refund or dispute a charge
 
-Email [SUPPORT EMAIL] **within 30 days** of the charge with your account email, the invoice number and the reason. We aim to reply within 5 business days.
+Email support@ybonesolutions.com **within 30 days** of the charge with your account email, the invoice number and the reason. We aim to reply within 5 business days.
 
 Please contact us before raising a chargeback with your bank, so we can fix the problem quickly.
 
@@ -56,6 +56,6 @@ We may update this policy. Changes apply to charges made after the new version i
 
 ## 10. Contact
 
-**YBOne Strategic Solutions Private Limited**
-[REGISTERED ADDRESS]
-Email: [SUPPORT EMAIL]
+**YBOne Strategic Solutions Private Limited**, India
+Support: support@ybonesolutions.com
+Grievance Officer: Balajii G, balajii@ybonesolutions.com

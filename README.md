@@ -60,6 +60,12 @@ npm run api:types:proposed   # from contract/openapi.yaml
 | Publish now | Saves the variant as `scheduled` with `scheduled_at` set to the current time. There is no separate endpoint |
 | Approving a post | `PATCH /variants/{id}` from `pending_approval` to `scheduled`. The backend must refuse this for editors |
 | Media limits | The defaults in `src/lib/platforms.ts` apply until the backend sends its own. Check Instagram's aspect ratio and video length and LinkedIn's image count before launch |
+| `SignupRequest.accepted_policy_version` | Records which privacy policy version (its `lastUpdated`) the person agreed to at signup. The backend stores it with the time |
+| `Me.policy_version_accepted`, `Me.policy_accepted_at` | Asks people to accept the privacy policy again after it changes |
+| `POST /me/policy-acceptance` | Accepts the current policy version |
+| Facebook, Threads and X connections | `ConnectionPlatform` adds `facebook`, `threads` and `x` to the OAuth start and connection list |
+| Stop on request | The policy says Murmur stops replying to anyone who asks it to. The backend must detect this and skip that person for every rule |
+| `CommentRuleInput.trigger`, `RuleLimits.max_replies_per_interaction`, `x` in `CommentPlatform` | X rules may only answer replies and mentions, once each. The backend must refuse other X rules, as the mock does with a 422 |
 
 ## Checks
 

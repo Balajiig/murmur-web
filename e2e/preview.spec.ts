@@ -4,10 +4,24 @@ import { expectNoSidewaysScroll, watchErrors } from "./helpers";
 
 // The site before launch, with NEXT_PUBLIC_SITE_LIVE off.
 
-test("search engines are kept out of every page", async ({ page, request }) => {
+const legal = ["/privacy", "/terms", "/refund", "/disclaimer", "/data-deletion"];
+
+test("search engines are kept out of every page but the policies", async ({
+  page,
+  request,
+}) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /\n");
-  for (const path of ["/", "/pricing", "/privacy", "/terms", "/login", "/signup"]) {
+  for (const path of legal) expect(robots).toContain(`Allow: ${path}\n`);
+  for (const path of legal) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "index, follow",
+    );
+  }
+  for (const path of ["/", "/pricing", "/login", "/signup"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
       "content",

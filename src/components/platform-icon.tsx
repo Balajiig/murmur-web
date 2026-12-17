@@ -1,7 +1,7 @@
-import type { Platform } from "@/lib/platforms";
+import type { AccountPlatform } from "@/lib/accounts";
 import { cn } from "@/lib/utils";
 
-const shapes: Record<Platform, React.ReactNode> = {
+const shapes: Record<AccountPlatform, React.ReactNode> = {
   instagram: (
     <g fill="none" stroke="currentColor" strokeWidth="2">
       <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -18,6 +18,30 @@ const shapes: Record<Platform, React.ReactNode> = {
       <circle cx="7.2" cy="7" r="1.45" fill="#fff" />
     </>
   ),
+  facebook: (
+    <>
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path
+        d="M13.4 21.9v-7h2.3l.4-2.8h-2.7v-1.8c0-.8.3-1.4 1.4-1.4h1.4V6.4a17 17 0 0 0-2.1-.1c-2.1 0-3.5 1.3-3.5 3.6v2.2H8.3v2.8h2.3v7"
+        fill="#fff"
+      />
+    </>
+  ),
+  threads: (
+    <path
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      d="M17.4 7.2C16.2 4.9 14.3 3.8 12 3.8 7.4 3.8 5 7.3 5 12s2.4 8.2 7 8.2c3.5 0 6-2 6-4.9 0-2.6-2-4.1-5.1-4.1-2.4 0-3.8 1.2-3.8 2.7s1.2 2.6 3 2.6c2.6 0 3.9-2 3.9-5.3 0-1.5-.2-2.6-.7-3.4"
+    />
+  ),
+  x: (
+    <path
+      fill="currentColor"
+      d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.9 3h6.3l4.4 5.9zm-1.1 16.2h1.7L7.3 4.7H5.5z"
+    />
+  ),
   youtube: (
     <>
       <rect x="1.5" y="5" width="21" height="14" rx="4.2" fill="currentColor" />
@@ -30,7 +54,7 @@ export function PlatformIcon({
   platform,
   className,
 }: {
-  platform: Platform;
+  platform: AccountPlatform;
   className?: string;
 }) {
   return (

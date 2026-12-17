@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { SignupForm } from "@/components/auth/signup-form";
 import { ButtonLink } from "@/components/button-link";
+import { getPolicyVersion } from "@/lib/legal";
 import { siteLive, startHref } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function SignupPage() {
           Log in
         </Link>
       </AuthHeading>
-      <SignupForm />
+      <SignupForm policyVersion={getPolicyVersion()} />
     </>
   );
 }

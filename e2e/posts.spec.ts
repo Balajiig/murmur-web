@@ -224,6 +224,16 @@ test("an editor's post waits for approval, and an owner approves", async ({
   await page.getByLabel("Password").fill(demoPassword);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL("**/app/compose");
+
+  // The editor accepted an older privacy policy, so they are asked again.
+  const policy = page.getByRole("dialog", { name: "We have updated our Privacy Policy" });
+  await expect(policy).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(policy).toBeVisible();
+  await expect(policy.getByRole("link", { name: /Privacy Policy/ })).toHaveAttribute("href", "/privacy");
+  await policy.getByRole("button", { name: "Accept and continue" }).click();
+  await expect(policy).toHaveCount(0);
+
   await writePost(page, "For review");
   await expect(page.getByRole("button", { name: "Publish now" })).toHaveCount(0);
   await page.getByRole("button", { name: "Send for approval" }).click();

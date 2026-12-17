@@ -189,6 +189,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPError'
+  /me/policy-acceptance:
+    post:
+      tags:
+      - account
+      summary: Accept the current privacy policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyAcceptance'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPError'
+      description: Not in the product brief. To confirm with backend. Asked for when the privacy policy
+        has changed since the user last accepted it. The server records the time.
   /notifications:
     get:
       tags:
@@ -975,7 +1001,7 @@ paths:
         in: path
         required: true
         schema:
-          $ref: '#/components/schemas/Platform'
+          $ref: '#/components/schemas/ConnectionPlatform'
       responses:
         '200':
           description: OK
@@ -1209,6 +1235,34 @@ components:
       - instagram
       - linkedin
       - youtube
+    ConnectionPlatform:
+      type: string
+      enum:
+      - instagram
+      - facebook
+      - threads
+      - youtube
+      - linkedin
+      - x
+      description: To confirm with backend. Accounts that can be connected. Facebook, Threads and X
+        can be connected before the composer publishes to them.
+    PolicyAcceptance:
+      type: object
+      properties:
+        version:
+          type: string
+          description: The privacy policy's lastUpdated date (YYYY-MM-DD)
+      required:
+      - version
+    RuleTrigger:
+      type: string
+      enum:
+      - comment
+      - reply
+      - mention
+      description: To confirm with backend. What starts a rule. comment is a comment on the user's own
+        post. reply and mention are for X, where Murmur only answers people who engaged first, by
+        replying to the user's own post or mentioning the user.
     PostStatus:
       type: string
       enum:
@@ -1253,11 +1307,17 @@ components:
           enum:
           - monthly
           - yearly
+        accepted_policy_version:
+          type: string
+          description: To confirm with backend. The user ticked "I agree to the Terms of Service and
+            Privacy Policy". This is the privacy policy's lastUpdated date (YYYY-MM-DD). The server
+            stores it with the time of acceptance, and refuses signup without it.
       required:
       - name
       - email
       - password
       - workspace_name
+      - accepted_policy_version
     RefreshRequest:
       type: object
       properties:
@@ -1353,6 +1413,18 @@ components:
           $ref: '#/components/schemas/Role'
         workspace:
           $ref: '#/components/schemas/Workspace'
+        policy_version_accepted:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: To confirm with backend. The privacy policy version (YYYY-MM-DD) the user last
+            accepted. An older one than the current policy shows a prompt to accept again.
+        policy_accepted_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          description: To confirm with backend.
       required:
       - id
       - name
@@ -1360,6 +1432,8 @@ components:
       - email_verified
       - role
       - workspace
+      - policy_version_accepted
+      - policy_accepted_at
     Notification:
       type: object
       properties:
@@ -1886,6 +1960,7 @@ components:
       enum:
       - instagram
       - linkedin
+      - x
     RuleScope:
       oneOf:
       - type: object
@@ -1994,6 +2069,11 @@ components:
           minItems: 2
           maxItems: 2
           description: Shortest and longest random delay
+        max_replies_per_interaction:
+          type: integer
+          minimum: 1
+          description: To confirm with backend. At most this many replies to one comment, reply or
+            mention. Always 1 for X.
       required:
       - max_per_hour
       - delay_seconds
@@ -2008,6 +2088,8 @@ components:
             $ref: '#/components/schemas/CommentPlatform'
         scope:
           $ref: '#/components/schemas/RuleScope'
+        trigger:
+          $ref: '#/components/schemas/RuleTrigger'
         match:
           $ref: '#/components/schemas/RuleMatch'
         reply:
@@ -2025,6 +2107,7 @@ components:
       - name
       - platforms
       - scope
+      - trigger
       - match
       - reply
       - approval
@@ -2054,6 +2137,8 @@ components:
             $ref: '#/components/schemas/CommentPlatform'
         scope:
           $ref: '#/components/schemas/RuleScope'
+        trigger:
+          $ref: '#/components/schemas/RuleTrigger'
         match:
           $ref: '#/components/schemas/RuleMatch'
         reply:
@@ -2125,7 +2210,7 @@ components:
         id:
           type: string
         platform:
-          $ref: '#/components/schemas/Platform'
+          $ref: '#/components/schemas/ConnectionPlatform'
         status:
           type: string
           enum:

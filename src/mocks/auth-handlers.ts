@@ -59,6 +59,12 @@ export function createAuthHandlers(base: string) {
     }),
     http.post(`${base}/auth/signup`, async ({ request }) => {
       const body = (await request.json()) as Schema<"SignupRequest">;
+      if (!body.accepted_policy_version) {
+        return refuse(
+          400,
+          "Please agree to the Terms of Service and Privacy Policy.",
+        );
+      }
       const email = body.email.toLowerCase();
       if (accounts.has(email)) {
         return refuse(409, "An account with this email already exists.");
@@ -70,6 +76,10 @@ export function createAuthHandlers(base: string) {
         email,
         workspace: body.workspace_name,
         verified: false,
+        policy: {
+          version: body.accepted_policy_version,
+          at: new Date().toISOString(),
+        },
       };
       accounts.set(email, { user, password: body.password });
       const token = createToken("verify", user, 24 * 60 * 60);

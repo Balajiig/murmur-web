@@ -14,6 +14,9 @@
   --color-instagram: var(--instagram);
   --color-linkedin: var(--linkedin);
   --color-youtube: var(--youtube);
+  --color-facebook: var(--facebook);
+  --color-threads: var(--threads);
+  --color-x: var(--x);
   --color-primary-strong: var(--primary-strong);
   --color-primary-hover: var(--primary-hover);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -84,6 +87,9 @@
   --instagram: #e1306c;
   --linkedin: #0a66c2;
   --youtube: #ff0000;
+  --facebook: #0866ff;
+  --threads: #000000;
+  --x: #000000;
   --chart-1: var(--primary);
   --chart-2: var(--linkedin);
   --chart-3: var(--instagram);
@@ -167,6 +173,10 @@
   }
   .legal-prose table {
     @apply w-full text-left text-sm;
+  }
+  /* Wide tables scroll sideways on phones instead of squeezing every column. */
+  .legal-prose table:has(th:nth-child(4)) {
+    @apply min-w-160;
   }
   .legal-prose :is(th, td) {
     @apply border-b px-3 py-2 align-top;

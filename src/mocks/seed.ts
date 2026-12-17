@@ -21,6 +21,8 @@ export interface Database {
   notifications: Schema<"Notification">[];
   members: Schema<"Member">[];
   billing: Schema<"Billing">;
+  /** Privacy policy acceptances since signup, by user id. */
+  policies: Record<string, { version: string; at: string }>;
 }
 
 const accounts: Record<Platform, string> = {
@@ -275,6 +277,7 @@ function seedRules(now: Date): Schema<"CommentRule">[] {
       active: true,
       platforms: ["instagram", "linkedin"],
       scope: { type: "all_posts" },
+      trigger: "comment",
       match: { type: "question" },
       reply: {
         mode: "ai",
@@ -291,6 +294,7 @@ function seedRules(now: Date): Schema<"CommentRule">[] {
       active: true,
       platforms: ["instagram"],
       scope: { type: "campaign", campaign_id: "camp-festive" },
+      trigger: "comment",
       match: { type: "keyword", keywords: ["price", "cost", "rate"] },
       reply: {
         mode: "template",
@@ -309,10 +313,32 @@ function seedRules(now: Date): Schema<"CommentRule">[] {
       active: false,
       platforms: ["linkedin"],
       scope: { type: "all_posts" },
+      trigger: "comment",
       match: { type: "any" },
       reply: { mode: "template", templates: ["Thank you, {first_name}!"] },
       approval: "review",
       limits: { max_per_hour: 5, delay_seconds: [120, 600] },
+      created_at,
+    },
+    {
+      id: "rule-4",
+      name: "Answer mentions on X",
+      active: false,
+      platforms: ["x"],
+      scope: { type: "all_posts" },
+      trigger: "mention",
+      match: { type: "question" },
+      reply: {
+        mode: "ai",
+        tone: "Friendly",
+        guidance: "Answer the question in one sentence. No links.",
+      },
+      approval: "review",
+      limits: {
+        max_per_hour: 5,
+        delay_seconds: [120, 600],
+        max_replies_per_interaction: 1,
+      },
       created_at,
     },
   ];
@@ -372,6 +398,7 @@ export function createDatabase(now = new Date()): Database {
     flows: seedFlows(now),
     runs: seedRuns(now),
     rules: seedRules(now),
+    policies: {},
     comments: seedComments(now),
     connections: [
       { id: "acc-instagram", platform: "instagram", status: "connected", account_name: "@kiteandco", avatar_url: null, connected_at: ago(900) },

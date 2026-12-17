@@ -16,6 +16,9 @@ export const signupSchema = z.object({
   email,
   workspace_name: z.string().trim().min(1, "Enter a workspace name"),
   password: newPassword,
+  agreed: z.boolean().refine((value) => value, {
+    message: "Tick the box to agree to the Terms of Service and Privacy Policy",
+  }),
 });
 
 export const forgotPasswordSchema = z.object({ email });

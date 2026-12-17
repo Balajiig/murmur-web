@@ -8,9 +8,10 @@ import {
 import { FilterSelect } from "@/components/filter-select";
 import { PlatformToggle } from "@/components/platform-toggle";
 import { Button } from "@/components/ui/button";
+import { accountInfo } from "@/lib/accounts";
 import { useConnections } from "@/lib/api/hooks/connections";
 import { useCampaigns } from "@/lib/api/hooks/posts";
-import { platformInfo, platforms } from "@/lib/platforms";
+import { platforms } from "@/lib/platforms";
 import { postStatuses, statusInfo } from "@/lib/post-status";
 
 interface CalendarFiltersProps {
@@ -56,7 +57,7 @@ export function CalendarFilters({ value, onChange }: CalendarFiltersProps) {
         onChange={(account) => change({ account })}
         options={accounts.map(({ id, account_name, platform }) => ({
           value: id,
-          label: `${platformInfo[platform].label}: ${account_name}`,
+          label: `${accountInfo[platform].label}: ${account_name}`,
         }))}
       />
       <FilterSelect

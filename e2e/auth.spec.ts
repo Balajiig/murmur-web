@@ -22,8 +22,29 @@ async function signUp(page: import("@playwright/test").Page, email: string) {
   await page.getByLabel("Workspace name").fill("Test Workspace");
   await page.getByLabel("Password").fill("long-enough-1");
   await page.getByRole("button", { name: "Start free trial" }).click();
+  await expect(
+    page.getByText("Tick the box to agree to the Terms of Service"),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/signup/);
+  await page.getByRole("checkbox", { name: /I agree to the Terms of Service/ }).check();
+  await page.getByRole("button", { name: "Start free trial" }).click();
   await page.waitForURL("**/app");
+  // Accepted at signup, so no request to accept the policy again.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
+
+test("signup links the policies, opening in a new tab", async ({ page }) => {
+  await page.goto("/signup");
+  const consent = page.locator("form label").filter({ hasText: "I agree" });
+  for (const [name, href] of [
+    ["Terms of Service", "/terms"],
+    ["Privacy Policy", "/privacy"],
+  ]) {
+    const link = consent.getByRole("link", { name: new RegExp(name) });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+});
 
 test("login checks the form, then returns to the page asked for", async ({
   page,

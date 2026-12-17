@@ -4,7 +4,7 @@ export const site = {
   description:
     "Plan one idea, publish it across LinkedIn, Instagram and YouTube, and let Murmur steer toward what works.",
   company: "YBOne Strategic Solutions Private Limited",
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || null,
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@ybonesolutions.com",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 } as const;
 

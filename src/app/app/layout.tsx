@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppNav } from "@/components/app/app-nav";
+import { PolicyGate } from "@/components/app/policy-gate";
 import { Topbar } from "@/components/app/topbar";
 import { VerifyEmailBanner } from "@/components/app/verify-email-banner";
 import { Logo } from "@/components/brand/logo";
 import { Providers } from "@/components/providers";
+import { getPolicyVersion } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: { default: "Overview", template: "%s | Murmur" },
@@ -46,6 +48,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <PolicyGate version={getPolicyVersion()} />
     </Providers>
   );
 }

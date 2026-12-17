@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 
 import { LegalPage } from "@/components/legal/legal-page";
-import { getLegalDocument } from "@/lib/legal";
+import { getLegalDocument, publicRobots } from "@/lib/legal";
 
 export function generateMetadata(): Metadata {
   const { title, body } = getLegalDocument("privacy");
-  return { title, ...(!body && { robots: { index: false } }) };
+  // Indexable even before launch: platforms read these pages in app review.
+  return {
+    title: { absolute: `${title} – Murmur` },
+    robots: body ? publicRobots : { index: false },
+  };
 }
 
 export default function PrivacyPage() {

@@ -1,7 +1,7 @@
 import { createDatabase, type Database } from "@/mocks/seed";
 
 // Raise the number when the shape of the data changes.
-const KEY = "murmur-mock-db-4";
+const KEY = "murmur-mock-db-5";
 
 let current: Database | null = null;
 
