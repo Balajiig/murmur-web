@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/button-link";
 import { Container } from "@/components/marketing/container";
 import { Orb } from "@/components/marketing/orb";
 import { CalendarPreview } from "@/components/marketing/panels/calendar-preview";
-import { site } from "@/lib/site";
+import { site, startHref } from "@/lib/site";
 
 export function Hero() {
   return (
@@ -26,7 +26,7 @@ export function Hero() {
               {site.description}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/signup" size="lg">
+              <ButtonLink href={startHref} size="lg">
                 Start free
               </ButtonLink>
               <ButtonLink href="#how" size="lg" variant="outline">

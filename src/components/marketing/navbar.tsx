@@ -7,7 +7,7 @@ import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/button-link";
 import { Container } from "@/components/marketing/container";
 import { MobileMenu } from "@/components/marketing/mobile-menu";
-import { navLinks } from "@/lib/site";
+import { navLinks, startHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -34,7 +34,7 @@ export function Navbar() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-7 text-sm font-medium">
+          <ul className="flex items-center gap-5 text-sm font-medium whitespace-nowrap lg:gap-7">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
@@ -55,7 +55,7 @@ export function Navbar() {
           >
             Log in
           </ButtonLink>
-          <ButtonLink href="/signup">Start free</ButtonLink>
+          <ButtonLink href={startHref}>Start free</ButtonLink>
           <MobileMenu />
         </div>
       </Container>

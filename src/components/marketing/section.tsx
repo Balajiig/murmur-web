@@ -21,7 +21,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={cn("defer-render py-16 sm:py-24", band && "bg-muted", className)}
+      className={cn("defer-render py-16 sm:py-24", band && "border-y", className)}
     >
       <Container>{children}</Container>
     </section>

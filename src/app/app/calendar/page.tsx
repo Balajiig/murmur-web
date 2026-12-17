@@ -1,17 +1,14 @@
-import { CalendarDaysIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PlannedPage } from "@/components/app/planned-page";
+import { ContentCalendar } from "@/components/calendar/content-calendar";
 
 export const metadata: Metadata = { title: "Calendar" };
 
-export default function Page() {
+export default function CalendarPage() {
   return (
-    <PlannedPage
-      title="Calendar"
-      icon={CalendarDaysIcon}
-      text="Plan the month across every platform and drag posts to new dates."
-      phase={5}
-    />
+    <Suspense>
+      <ContentCalendar />
+    </Suspense>
   );
 }

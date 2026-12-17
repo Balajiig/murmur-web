@@ -19,7 +19,7 @@ export default function AuthLayout({
           {children}
         </main>
       </div>
-      <div className="hidden flex-col items-center justify-center overflow-hidden bg-muted p-12 lg:flex">
+      <div className="hidden flex-col items-center justify-center overflow-hidden border-l p-12 lg:flex">
         <Orb className="w-full max-w-md" />
         <p className="mt-6 text-center font-display text-3xl tracking-display">
           {site.tagline}

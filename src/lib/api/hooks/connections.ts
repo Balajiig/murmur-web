@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "@/lib/api/client";
-import type { Platform } from "@/lib/platforms";
+import type { AccountPlatform } from "@/lib/accounts";
 
 const connectionsKey = ["connections"] as const;
 
@@ -15,7 +15,7 @@ export function useConnections() {
 /** Asks for the platform's sign-in address, then leaves the app for it. */
 export function useConnect() {
   return useMutation({
-    mutationFn: (platform: Platform) =>
+    mutationFn: (platform: AccountPlatform) =>
       unwrap(
         api.GET("/oauth/{platform}/start", { params: { path: { platform } } }),
       ),

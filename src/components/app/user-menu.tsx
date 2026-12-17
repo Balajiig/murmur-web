@@ -37,7 +37,7 @@ export function UserMenu() {
       <DropdownMenuTrigger
         render={<Button variant="ghost" size="icon" aria-label="Your account" />}
       >
-        <Avatar>
+        <Avatar aria-hidden>
           <AvatarFallback className="bg-accent font-medium text-accent-foreground">
             {me ? initials(me.name) : ""}
           </AvatarFallback>

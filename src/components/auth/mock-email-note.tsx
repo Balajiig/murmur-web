@@ -4,7 +4,7 @@ import { mockingEnabled } from "@/lib/env";
 export function MockEmailNote() {
   if (!mockingEnabled) return null;
   return (
-    <p className="mt-6 rounded-lg bg-muted p-3 text-sm">
+    <p className="mt-6 rounded-lg border p-3 text-sm">
       Mock mode. The link is printed in the terminal that runs the app.
     </p>
   );

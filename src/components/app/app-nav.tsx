@@ -29,7 +29,7 @@ function NavList({
                 "flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
                 active
                   ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               <Icon aria-hidden className="size-4.5" />

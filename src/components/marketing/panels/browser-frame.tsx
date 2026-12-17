@@ -12,7 +12,7 @@ export function BrowserFrame({
     <div
       className={cn("overflow-hidden rounded-xl border bg-card", className)}
     >
-      <div className="flex h-10 items-center gap-1.5 border-b bg-muted px-4">
+      <div className="flex h-10 items-center gap-1.5 border-b px-4">
         <span className="size-2.5 rounded-full bg-foreground/15" />
         <span className="size-2.5 rounded-full bg-foreground/15" />
         <span className="size-2.5 rounded-full bg-foreground/15" />

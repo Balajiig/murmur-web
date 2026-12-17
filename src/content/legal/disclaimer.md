@@ -1,11 +1,11 @@
 ---
 title: Disclaimer
-lastUpdated: 2026-12-16
+lastUpdated: 2026-12-17
 ---
 
 # Disclaimer
 
-**Last updated:** 16 December 2026
+**Last updated:** 17 December 2026
 
 This disclaimer applies to **Murmur**, operated by **YBOne Strategic Solutions Private Limited**, and forms part of our [Terms of Service](/terms).
 
@@ -15,15 +15,15 @@ Murmur's suggestions, analytics, AI-generated content, best-time-to-post hints a
 
 ## 2. No guaranteed results
 
-We do not promise any particular reach, impressions, followers, engagement, leads, sales or return on investment. Results depend on your content, audience, market and each platform's algorithms, which we do not control. Any examples or case studies we share are illustrations, not promises.
+We do not promise any particular reach, goal achievement, impressions, followers, engagement, leads, sales or return on investment. Results depend on your content, audience, market and each platform's algorithms, which we do not control. Any examples or case studies we share are illustrations, not promises.
 
 ## 3. Social platforms
 
-Instagram, LinkedIn and YouTube are run by independent companies. They can change their APIs, features, limits and policies, limit reach, remove content or restrict accounts at any time. Murmur is not affiliated with, endorsed by or sponsored by Meta, LinkedIn, Microsoft or Google, and is not responsible for their actions or outages. Platform names and logos belong to their owners.
+Instagram, Facebook, Threads, YouTube, LinkedIn and X are run by independent companies. They can change their APIs, features, limits and policies, limit reach, remove content or restrict accounts at any time. Murmur is not affiliated with, endorsed by or sponsored by Meta, Google, LinkedIn, Microsoft or X Corp., and is not responsible for their actions or outages. Platform names and logos belong to their owners.
 
 ## 4. Automation and AI content
 
-Automated replies and flows act exactly as you configure them. AI-generated text may be wrong, out of date or unsuitable. Review your rules and any AI output before it goes live. You are responsible for everything published from your accounts.
+Automated comments, replies, optimisation goals and flows act as you configure them, within each platform's rules. AI-generated text may be wrong, out of date or unsuitable. Review your rules and any AI output before it goes live. You are responsible for everything published from your accounts.
 
 ## 5. Accuracy of data
 
@@ -43,6 +43,6 @@ We may update this disclaimer at any time by posting a new version here.
 
 ## 9. Contact
 
-**YBOne Strategic Solutions Private Limited**
-[REGISTERED ADDRESS]
-Email: [SUPPORT EMAIL]
+**YBOne Strategic Solutions Private Limited**, India
+Support: support@ybonesolutions.com
+Grievance Officer: Balajii G, balajii@ybonesolutions.com

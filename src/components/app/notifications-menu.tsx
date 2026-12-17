@@ -61,7 +61,7 @@ export function NotificationsMenu() {
                 <Link
                   href={item.href ?? "/app"}
                   onClick={() => setOpen(false)}
-                  className="flex gap-3 rounded-md p-2 hover:bg-muted"
+                  className="flex gap-3 rounded-md p-2 hover:bg-accent"
                 >
                   <span
                     aria-hidden

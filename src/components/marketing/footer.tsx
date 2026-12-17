@@ -16,10 +16,8 @@ const columns = [
   {
     title: "Company",
     links: [
-      { label: "About", href: "/#founders" },
-      ...(site.supportEmail
-        ? [{ label: "Contact", href: `mailto:${site.supportEmail}` }]
-        : []),
+      { label: "How it works", href: "/#how" },
+      { label: "Contact", href: `mailto:${site.supportEmail}` },
     ],
   },
   {
@@ -29,6 +27,7 @@ const columns = [
       { label: "Terms of Service", href: "/terms" },
       { label: "Refund Policy", href: "/refund" },
       { label: "Disclaimer", href: "/disclaimer" },
+      { label: "Data Deletion", href: "/data-deletion" },
     ],
   },
 ];
@@ -43,16 +42,12 @@ export function Footer() {
           </Link>
           <p className="mt-2 text-muted-foreground">{site.tagline}</p>
           <p className="mt-2 text-sm">
-            {site.supportEmail ? (
-              <a
-                href={`mailto:${site.supportEmail}`}
-                className="underline underline-offset-4"
-              >
-                {site.supportEmail}
-              </a>
-            ) : (
-              "[SUPPORT EMAIL]"
-            )}
+            <a
+              href={`mailto:${site.supportEmail}`}
+              className="underline underline-offset-4"
+            >
+              {site.supportEmail}
+            </a>
           </p>
         </div>
         {columns.map((column) => (
@@ -75,7 +70,7 @@ export function Footer() {
       </Container>
       <Container>
         <p className="border-t py-6 text-sm text-muted-foreground">
-          © 2026 {site.company}. All rights reserved.
+          © 2026 {site.company}
         </p>
       </Container>
     </footer>

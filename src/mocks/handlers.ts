@@ -1,7 +1,8 @@
 import { endOfWeek, isWithinInterval, startOfWeek } from "date-fns";
 
 import type { Schema } from "@/lib/api/types";
-import type { Platform } from "@/lib/platforms";
+import type { AccountPlatform } from "@/lib/accounts";
+import { ruleProblems } from "@/lib/comment-rules";
 import { db, resetDatabase, save } from "@/mocks/database";
 import {
   endpoint,
@@ -24,19 +25,32 @@ function workspaceFor(user: MockUser): Schema<"Workspace"> {
   return data.workspace;
 }
 
+function meFor(user: MockUser): Schema<"Me"> {
+  const policy = db().policies[user.id] ?? user.policy;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    email_verified: user.verified,
+    role: user.role,
+    workspace: workspaceFor(user),
+    policy_version_accepted: policy?.version ?? null,
+    policy_accepted_at: policy?.at ?? null,
+  };
+}
+
 const account = [
   endpoint(
     "get",
     "/me",
-    ({ user }): Schema<"Me"> => ({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      email_verified: user.verified,
-      role: user.role,
-      workspace: workspaceFor(user),
-    }),
+    ({ user }): Schema<"Me"> => meFor(user),
   ),
+  endpoint("post", "/me/policy-acceptance", async ({ user, body }) => {
+    const { version } = await body<Schema<"PolicyAcceptance">>();
+    if (!version) throw new Refusal(400, "Say which version you accept.");
+    db().policies[user.id] = { version, at: new Date().toISOString() };
+    return meFor(user);
+  }),
   endpoint("get", "/notifications", () => db().notifications),
   endpoint("get", "/dashboard/summary", (): Schema<"DashboardSummary"> => {
     publishDue();
@@ -113,14 +127,21 @@ const setCommentStatus =
     return comment;
   };
 
+function checkRule(rule: Schema<"CommentRuleInput">) {
+  const [problem] = ruleProblems(rule);
+  if (problem) throw new Refusal(422, problem);
+}
+
 const comments = [
   endpoint("get", "/comment-rules", () => db().rules),
   endpoint(
     "post",
     "/comment-rules",
     async ({ body }) => {
+      const input = await body<Schema<"CommentRuleInput">>();
+      checkRule(input);
       const rule: Schema<"CommentRule"> = {
-        ...(await body<Schema<"CommentRuleInput">>()),
+        ...input,
         id: newId("rule"),
         created_at: new Date().toISOString(),
       };
@@ -129,12 +150,12 @@ const comments = [
     },
     201,
   ),
-  endpoint("patch", "/comment-rules/:id", async ({ params, body }) =>
-    Object.assign(
-      find(db().rules, params.id),
-      await body<Schema<"CommentRuleUpdate">>(),
-    ),
-  ),
+  endpoint("patch", "/comment-rules/:id", async ({ params, body }) => {
+    const rule = find(db().rules, params.id);
+    const changes = await body<Schema<"CommentRuleUpdate">>();
+    checkRule({ ...rule, ...changes });
+    return Object.assign(rule, changes);
+  }),
   endpoint("get", "/comments", ({ url }) => {
     const status = url.searchParams.get("status");
     return db()
@@ -161,7 +182,7 @@ const connections = [
   }),
   // The real address is the platform's. This one skips straight to the return.
   endpoint("get", "/oauth/:platform/start", ({ params }) => {
-    const platform = params.platform as Platform;
+    const platform = params.platform as AccountPlatform;
     const data = db();
     const existing = data.connections.find((c) => c.platform === platform);
     if (existing) existing.status = "connected";

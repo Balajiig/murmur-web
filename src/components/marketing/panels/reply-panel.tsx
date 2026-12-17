@@ -19,7 +19,7 @@ export function ReplyPanel() {
         <PlatformChip platform="instagram">On your post: 5 tips</PlatformChip>
         <Badge variant="secondary">Rule: Questions</Badge>
       </div>
-      <div className="mt-5 max-w-sm rounded-2xl rounded-tl-sm bg-muted px-4 py-3">
+      <div className="mt-5 max-w-sm rounded-2xl rounded-tl-sm border px-4 py-3">
         <p className="text-sm font-medium">A follower asks</p>
         <p className="mt-1">Does this work for a two-person team?</p>
       </div>

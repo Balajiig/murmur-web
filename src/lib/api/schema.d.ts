@@ -393,6 +393,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/policy-acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept the current privacy policy
+         * @description Not in the product brief. To confirm with backend. Asked for when the privacy policy has changed since the user last accepted it. The server records the time.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PolicyAcceptance"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Me"];
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HTTPError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/notifications": {
         parameters: {
             query?: never;
@@ -1790,7 +1842,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    platform: components["schemas"]["Platform"];
+                    platform: components["schemas"]["ConnectionPlatform"];
                 };
                 cookie?: never;
             };
@@ -2232,6 +2284,20 @@ export interface components {
     schemas: {
         /** @enum {string} */
         Platform: "instagram" | "linkedin" | "youtube";
+        /**
+         * @description To confirm with backend. Accounts that can be connected. Facebook, Threads and X can be connected before the composer publishes to them.
+         * @enum {string}
+         */
+        ConnectionPlatform: "instagram" | "facebook" | "threads" | "youtube" | "linkedin" | "x";
+        PolicyAcceptance: {
+            /** @description The privacy policy's lastUpdated date (YYYY-MM-DD) */
+            version: string;
+        };
+        /**
+         * @description To confirm with backend. What starts a rule. comment is a comment on the user's own post. reply and mention are for X, where Murmur only answers people who engaged first, by replying to the user's own post or mentioning the user.
+         * @enum {string}
+         */
+        RuleTrigger: "comment" | "reply" | "mention";
         /** @enum {string} */
         PostStatus: "draft" | "pending_approval" | "scheduled" | "publishing" | "published" | "failed";
         HTTPError: {
@@ -2249,6 +2315,8 @@ export interface components {
             plan?: string;
             /** @enum {string} */
             cycle?: "monthly" | "yearly";
+            /** @description To confirm with backend. The user ticked "I agree to the Terms of Service and Privacy Policy". This is the privacy policy's lastUpdated date (YYYY-MM-DD). The server stores it with the time of acceptance, and refuses signup without it. */
+            accepted_policy_version: string;
         };
         RefreshRequest: {
             refresh_token: string;
@@ -2291,6 +2359,10 @@ export interface components {
             email_verified: boolean;
             role: components["schemas"]["Role"];
             workspace: components["schemas"]["Workspace"];
+            /** @description To confirm with backend. The privacy policy version (YYYY-MM-DD) the user last accepted. An older one than the current policy shows a prompt to accept again. */
+            policy_version_accepted: string | null;
+            /** @description To confirm with backend. */
+            policy_accepted_at: string | null;
         };
         Notification: {
             id: string;
@@ -2490,7 +2562,7 @@ export interface components {
             }[];
         };
         /** @enum {string} */
-        CommentPlatform: "instagram" | "linkedin";
+        CommentPlatform: "instagram" | "linkedin" | "x";
         RuleScope: {
             /** @enum {string} */
             type: "all_posts";
@@ -2531,11 +2603,14 @@ export interface components {
                 number,
                 number
             ];
+            /** @description To confirm with backend. At most this many replies to one comment, reply or mention. Always 1 for X. */
+            max_replies_per_interaction?: number;
         };
         CommentRuleInput: {
             name: string;
             platforms: components["schemas"]["CommentPlatform"][];
             scope: components["schemas"]["RuleScope"];
+            trigger: components["schemas"]["RuleTrigger"];
             match: components["schemas"]["RuleMatch"];
             reply: components["schemas"]["RuleReply"];
             /** @enum {string} */
@@ -2552,6 +2627,7 @@ export interface components {
             name?: string;
             platforms?: components["schemas"]["CommentPlatform"][];
             scope?: components["schemas"]["RuleScope"];
+            trigger?: components["schemas"]["RuleTrigger"];
             match?: components["schemas"]["RuleMatch"];
             reply?: components["schemas"]["RuleReply"];
             /** @enum {string} */
@@ -2580,7 +2656,7 @@ export interface components {
         };
         Connection: {
             id: string;
-            platform: components["schemas"]["Platform"];
+            platform: components["schemas"]["ConnectionPlatform"];
             /** @enum {string} */
             status: "connected" | "expired";
             account_name: string;

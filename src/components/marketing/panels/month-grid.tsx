@@ -16,7 +16,7 @@ const entries: Entry[] = [
   { day: 8, title: "Customer Q&A", platform: "linkedin" },
   { day: 10, title: "Studio day", platform: "instagram" },
   { day: 11, title: "Three lessons", platform: "linkedin" },
-  { day: 12, title: "Founder Q&A", platform: "youtube" },
+  { day: 12, title: "Live Q&A", platform: "youtube" },
   { day: 16, title: "Five tips", platform: "instagram" },
   { day: 18, title: "Hiring note", platform: "linkedin" },
   { day: 18, title: "Tips in depth", platform: "youtube" },
@@ -50,7 +50,6 @@ export function MonthGrid({ compact = false }: { compact?: boolean }) {
               "min-w-0 space-y-1 border-border p-1 not-nth-[7n]:border-r",
               compact ? "h-14 sm:h-16" : "h-16 sm:h-24 sm:p-2",
               index < 28 && "border-b",
-              day === null && "bg-muted/60",
             )}
           >
             <span className="block text-xs text-muted-foreground">{day}</span>

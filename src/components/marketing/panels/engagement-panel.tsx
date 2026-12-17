@@ -44,7 +44,7 @@ export function EngagementPanel() {
           );
         })}
       </ul>
-      <p className="mt-6 rounded-lg bg-muted p-3 text-sm">
+      <p className="mt-6 rounded-lg border p-3 text-sm">
         LinkedIn is pulling ahead. Move one more post there next week?
       </p>
       <ExampleNote className="mt-4" />

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo_Black, Inter } from "next/font/google";
 
-import { site } from "@/lib/site";
+import { PreviewBanner } from "@/components/preview-banner";
+import { site, siteLive } from "@/lib/site";
 
 import "./globals.css";
 
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
   description: site.description,
   alternates: { canonical: "./" },
+  ...(!siteLive && { robots: { index: false, follow: false } }),
   // Titles and descriptions are filled in from each page's own metadata.
   openGraph: { siteName: site.name, type: "website", locale: "en_IN", url: "./" },
   twitter: { card: "summary_large_image" },
@@ -29,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${archivoBlack.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {!siteLive && <PreviewBanner />}
+        {children}
+      </body>
     </html>
   );
 }

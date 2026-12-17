@@ -6,7 +6,7 @@ export function Story() {
   return (
     <section
       aria-labelledby="story-title"
-      className="defer-render bg-muted pt-4 pb-20 text-center sm:pb-28"
+      className="defer-render border-b pt-4 pb-20 text-center sm:pb-28"
     >
       <Container className="max-w-3xl">
         <Image

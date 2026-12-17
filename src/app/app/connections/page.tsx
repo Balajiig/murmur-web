@@ -1,17 +1,15 @@
-import { PlugIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { PlannedPage } from "@/components/app/planned-page";
+import { ConnectionsScreen } from "@/components/connections/connections-screen";
+import { getPrivacySections } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Connections" };
 
 export default function Page() {
   return (
-    <PlannedPage
-      title="Connections"
-      icon={PlugIcon}
-      text="Connect Instagram, LinkedIn and YouTube."
-      phase={6}
-    />
+    <Suspense>
+      <ConnectionsScreen policyLinks={getPrivacySections()} />
+    </Suspense>
   );
 }

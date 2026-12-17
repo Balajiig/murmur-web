@@ -24,7 +24,7 @@ export function EmptyState({
       className={cn("flex flex-col items-center px-4 py-12 text-center", className)}
     >
       <span className="grid size-12 place-items-center rounded-full bg-accent">
-        <Icon aria-hidden className="size-5 text-primary-strong" />
+        <Icon aria-hidden className="size-5 text-primary-hover" />
       </span>
       <h2 className="mt-4 text-lg font-semibold">{title}</h2>
       <p className="mt-1 max-w-sm text-pretty text-muted-foreground">{text}</p>

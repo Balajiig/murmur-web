@@ -1,24 +1,35 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "@/lib/api/client";
-import { dashboardKey } from "@/lib/api/hooks/dashboard";
-import { postsKey } from "@/lib/api/hooks/posts";
+import { postsKey, useRefreshPosts } from "@/lib/api/hooks/posts";
 import type { Schema } from "@/lib/api/types";
 
-function useRefreshPosts() {
-  const client = useQueryClient();
-  return () =>
-    Promise.all([
-      client.invalidateQueries({ queryKey: postsKey }),
-      client.invalidateQueries({ queryKey: dashboardKey }),
-    ]);
-}
-
+/** Shows the change at once, and takes it back if the server refuses. */
 export function useUpdateVariant() {
+  const client = useQueryClient();
   const refresh = useRefreshPosts();
+  const lists = { queryKey: [...postsKey, "list"] };
   return useMutation({
     mutationFn: ({ id, ...body }: Schema<"VariantUpdate"> & { id: string }) =>
       unwrap(api.PATCH("/variants/{id}", { params: { path: { id } }, body })),
+    onMutate: async ({ id, ...change }) => {
+      await client.cancelQueries(lists);
+      const before = client.getQueriesData<Schema<"Post">[]>(lists);
+      client.setQueriesData<Schema<"Post">[]>(lists, (posts) =>
+        posts?.map((post) => ({
+          ...post,
+          variants: post.variants.map((variant) =>
+            variant.id === id ? { ...variant, ...change } : variant,
+          ),
+        })),
+      );
+      return { before };
+    },
+    onError: (_error, _change, context) => {
+      for (const [key, posts] of context?.before ?? []) {
+        client.setQueryData(key, posts);
+      }
+    },
     onSettled: refresh,
   });
 }
