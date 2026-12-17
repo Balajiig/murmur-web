@@ -34,7 +34,7 @@ export function Hero() {
               </ButtonLink>
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
-              [TRIAL LENGTH]-day free trial · Cancel anytime · Set up in
+              7-day free trial · Cancel anytime · Set up in
               minutes
             </p>
           </div>

@@ -39,7 +39,7 @@ export interface AddOn {
 /** Yearly = monthly × 10, "2 months free". */
 export const YEARLY_MONTHS_CHARGED = 10;
 /** Placeholder until the trial length is confirmed. */
-export const TRIAL_DAYS = "[N]";
+export const TRIAL_DAYS = "7";
 export const PLATFORMS = [
   "Instagram",
   "Facebook",

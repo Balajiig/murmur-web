@@ -33,7 +33,7 @@ const questions: { question: string; answer: React.ReactNode }[] = [
   {
     question: "How does the free trial work?",
     answer:
-      "You get [TRIAL LENGTH] days without being charged. Cancel before the trial ends and you will not be billed. If you do not cancel, your paid plan starts automatically.",
+      "You get 7 days without being charged. Cancel before the trial ends and you will not be billed. If you do not cancel, your paid plan starts automatically.",
   },
   {
     question: "Can I cancel anytime?",
