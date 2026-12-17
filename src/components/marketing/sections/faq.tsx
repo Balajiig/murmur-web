@@ -60,7 +60,7 @@ const questions: { question: string; answer: React.ReactNode }[] = [
 
 export function Faq() {
   return (
-    <Section id="faq" labelledBy="faq-title">
+    <Section id="faq" labelledBy="faq-title" className="border-t">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <SectionHeading id="faq-title" title="Questions, answered" />
         <Accordion hiddenUntilFound>

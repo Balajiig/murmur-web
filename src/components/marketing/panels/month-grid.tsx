@@ -16,7 +16,7 @@ const entries: Entry[] = [
   { day: 8, title: "Customer Q&A", platform: "linkedin" },
   { day: 10, title: "Studio day", platform: "instagram" },
   { day: 11, title: "Three lessons", platform: "linkedin" },
-  { day: 12, title: "Founder Q&A", platform: "youtube" },
+  { day: 12, title: "Live Q&A", platform: "youtube" },
   { day: 16, title: "Five tips", platform: "instagram" },
   { day: 18, title: "Hiring note", platform: "linkedin" },
   { day: 18, title: "Tips in depth", platform: "youtube" },

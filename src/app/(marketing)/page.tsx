@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Faq } from "@/components/marketing/sections/faq";
 import { Features } from "@/components/marketing/sections/features";
 import { FinalCta } from "@/components/marketing/sections/final-cta";
-import { Founders } from "@/components/marketing/sections/founders";
 import { Hero } from "@/components/marketing/sections/hero";
 import { HowItWorks } from "@/components/marketing/sections/how-it-works";
 import { PlatformsStrip } from "@/components/marketing/sections/platforms-strip";
@@ -20,7 +19,6 @@ const belowTheFold = [
   Story,
   Testimonials,
   Pricing,
-  Founders,
   Faq,
   FinalCta,
 ];
